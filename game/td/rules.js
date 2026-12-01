@@ -70,7 +70,6 @@ const foes={
  numberThree:{name:"3번 노숭이",hp:96,speed:35,armor:.14,resist:.36,attack:15,mini:true,dash:true,gait:"run",c:"#ffd34e",asset:"number-three-photo.webp",tip:"Wave 2 중간보스. 3번 깃발을 흔들며 잠깐씩 돌진해. 마법보다는 화살과 대포가 효과적이야. 통과하면 하트 2개를 잃어."},
  dancingDongjae:{name:"춤추는 동재",hp:101,speed:34,armor:.17,resist:.21,attack:16,mini:true,tempo:true,gait:"dance",c:"#f3adff",asset:"dancing-dongjae-photo.webp",tip:"춤추는 박자에 맞춰 근처 몬스터들이 빨라져. 합류점에 대포를 두고 한꺼번에 잡아."},
  defconAegis:{name:"데프콘의 비호",hp:224,speed:28,armor:.29,resist:.38,attack:26,acid:32,aegis:true,boss:true,gait:"march",c:"#c4b3ff",asset:"defcon-aegis-photo.webp",tip:"세브란스 지역 최종 보스. 입장할 때 자신을 보호하고, 가까운 일반 몬스터에게 한 번씩 산성 방패를 씌워. 마법탑으로 방패를 부수고 대포로 무리를 처리해."},
- rubberMinseo:{name:"고무고무 신민서",hp:73,speed:37,armor:.10,resist:.21,attack:13,mini:true,skip:true,gait:"hop",c:"#fbe186",asset:"rubber-minseo-photo.webp",tip:"비교적 약한 중간보스. 고무팔을 뻗어 길 중간에서 한 번 도약해. 첫 타워에 화력을 전부 몰지 마."},
  piccolokkung:{name:"피콜로꿍",hp:118,speed:34,armor:.14,resist:.41,attack:18,mini:true,disrupt:.52,gait:"hover",c:"#abed87",asset:"piccolokkung-photo.webp",tip:"가까운 타워에 초록 파동을 보내 다음 공격을 늦춰. 사거리가 겹치도록 넓게 배치해."},
  anatomyCat:{name:"해부냥이",hp:269,speed:28,armor:.49,resist:.20,attack:26,regen:2.2,boss:true,gait:"march",c:"#ffdda3",asset:"anatomy-ascended-photo.webp",tip:"신전 지역 최종 보스. 대리석 법의와 해부서를 지녔어. 물리 방어가 높고 조금씩 회복하니 같은 구간에 마법 화력을 모아."},
  jawJae:{name:"턱재",hp:106,speed:31,armor:.43,resist:.09,attack:17,mini:true,gait:"march",c:"#efbd94",asset:"jaw-jae-photo.webp",tip:"턱 모양의 보호갑으로 화살을 막는 중간보스. 마법과 기사를 함께 배치해."},
@@ -124,7 +123,7 @@ const regionalFoes={
  galen:{name:"갈레노스의 고서 기록관",hp:74,speed:44,armor:0.25,resist:0.36,attack:20,gait:"walk",tip:"고대 의학사를 모티프로 한 가상 수호자. 기록의 안개로 타워를 방해해.",c:"#dad0ab",asset:"galen.svg",disrupt:.18}
 };
 Object.assign(foes,regionalFoes);
-for(const key of ["rubberMinseo","dancingDongjae","jawJae","depp","piccolokkung","packJaemin","smokeCat","tungJae"]){
+for(const key of ["dancingDongjae","jawJae","depp","piccolokkung","packJaemin","smokeCat","tungJae"]){
  const f=foes[key];
  foes[key+"Rank"]={...f,mini:false,hp:Math.round(f.hp*.54),attack:Math.round(f.attack*.72),acid:f.acid?Math.round(f.acid*.55):0,disrupt:f.disrupt?f.disrupt*.65:0,tip:"이전 스테이지의 중간보스가 일반 적 무리로 다시 등장해. "+f.tip.replace(/비교적 약한 중간보스\. |중간보스\./g,"적.")};
 }
@@ -170,7 +169,15 @@ function migrate(s){
  s.guardSeq=Number.isInteger(s.guardSeq)?s.guardSeq:0;
  s.rest=Number.isFinite(s.rest)?Math.max(0,Math.min(s.wave?REST:PREP,s.rest)):PREP;
  s.items??={elixir:1,frost:1,bomb:1};
- for(const e of s.enemies)if(e.uid==null)e.uid=++s.guardSeq;
+ // Normalize retired encounter IDs in in-progress saves without resetting the run.
+ const map=maps[s.map]??maps[0];
+ const replacement=type=>type==="rubberMinseo"?(map.id===2?map.beats[0].at(-1).type:"professor"):type==="rubberMinseoRank"?(map.id===15?map.beats[1][2].type:"wave"):null;
+ for(const q of s.queue??[]){const type=replacement(q.type);if(type)q.type=type;}
+ for(const e of s.enemies){
+  if(e.uid==null)e.uid=++s.guardSeq;
+  const type=replacement(e.type);
+  if(type){Object.assign(e,foeStats(type,map),{type,acid:Math.min(e.acid??0,foes[type].acid??0),boost:false,jump:false});}
+ }
  for(const t of Object.values(s.towers))if(t.type==="mucus"){t.type="poison";t.cd=0;}
  return s;
 }

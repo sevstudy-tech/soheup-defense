@@ -33,7 +33,7 @@ const TDDispatch=(()=>{
  function panel(which,bank,waves){
   const active=tabs.some(([key])=>key===which)?which:"materials",title=tabs.find(([k])=>k===active)[1];
   const body=active==="materials"?materials(bank,waves):active==="qa"?'<p class="dispatch-intro">게임과 학습에 대해 자주 묻는 질문이야.</p>'+qna.map(([q,a])=>list(q,'<p>'+esc(a)+'</p>','도움말')).join(""):news.map(([n,date,b])=>list(n,'<p>'+esc(b)+'</p>',date)).join("");
-  return '<h2>'+title+'</h2><nav class="dispatch-tabs" aria-label="나침반 메뉴">'+tabs.map(([key,label])=>'<button type="button" data-go="hub:'+key+'" class="ghost" '+(active===key?'aria-current="page"':'')+'>'+label+'</button>').join("")+'</nav>'+(active==='rank'?'':' '+search(active))+'<div class="dispatch-content" id="hubRows">'+(active==='rank'?'<p role="status">랭킹 불러오는 중…</p>':body)+'</div><div class="modal-actions"><button class="ghost" type="button" data-go="world-codex">전체 몬스터 도감</button><button class="ghost" type="button" data-go="close">지도 돌아가기</button></div>';
+  return '<h2>'+title+'</h2><div class="modal-actions"><button class="solid" type="button" data-go="world-codex">전체 몬스터 도감</button></div><nav class="dispatch-tabs" aria-label="나침반 메뉴">'+tabs.map(([key,label])=>'<button type="button" data-go="hub:'+key+'" class="ghost" '+(active===key?'aria-current="page"':'')+'>'+label+'</button>').join("")+'</nav>'+(active==='rank'?'':' '+search(active))+'<div class="dispatch-content" id="hubRows">'+(active==='rank'?'<p role="status">랭킹 불러오는 중…</p>':body)+'</div><div class="modal-actions"><button class="ghost" type="button" data-go="close">지도 돌아가기</button></div>';
  }
  function filter(root,text){
   const q=String(text??"").trim().toLocaleLowerCase();let count=0;

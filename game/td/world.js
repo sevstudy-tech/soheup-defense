@@ -42,11 +42,11 @@ const guestFoes=[
 const captains=[["professor","warden","professor"],["frostguard","mender","frostguard"],["orwarden","mender","orwarden"],["cinder","warden","hexguard"],["hexguard","frostguard","hexguard"]];
 const bosses=["campboss","snowboss","orboss","hellboss","divineboss"];
 // Featured enemies replace the scheduled squad or boss, never add an extra leak penalty.
-const featuredCaptains={2:[0,"rubberMinseo"],4:[1,"dancingDongjae"],13:[0,"jawJae"],16:[1,"depp"],24:[1,"piccolokkung"],26:[1,"packJaemin"],33:[1,"smokeCat"],35:[1,"tungJae"]};
+const featuredCaptains={4:[1,"dancingDongjae"],13:[0,"jawJae"],16:[1,"depp"],24:[1,"piccolokkung"],26:[1,"packJaemin"],33:[1,"smokeCat"],35:[1,"tungJae"]};
 const featuredFinals={19:"defconAegis",43:"anatomyCat",48:"mifcon",49:"fallenDongjae"};
 const featuredSquads={7:[1,3,"foolTrio"],12:[0,2,"ukwook"],22:[1,4,"aoo"]};
 const featuredRematches={
- 15:[1,2,"rubberMinseoRank"],18:[1,2,"dancingDongjaeRank"],
+ 18:[1,2,"dancingDongjaeRank"],
  25:[0,2,"jawJaeRank"],27:[1,2,"deppRank"],30:[1,3,"piccolokkungRank"],
  37:[0,2,"packJaeminRank"],45:[0,2,"smokeCatRank"],46:[1,2,"tungJaeRank"]
 };
