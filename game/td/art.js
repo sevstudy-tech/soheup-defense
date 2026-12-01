@@ -236,14 +236,66 @@ function map(m,index){
 const ids=["acinar","buffer","bile","acid","wave","stone","skip","ring","bud","portal","boss","shell","guard","knight","poison","professor","orderly","suture","imp","angel","aristotle","dongjae","defcon","goblin","ikik","pigjae","busseu","monkeyno","tox"];
 const towerIds=new Set(["acinar","buffer","bile","guard","poison"]);
 const sprites=Object.fromEntries(ids.map(id=>{const a=new Image();a.src="./td/"+(towerIds.has(id)?"towers/":"battle/")+id+".webp";return [id,a]}));
-const customSprites={};
+const customSprites={}, paintedSprites=new Map();
+const paintable=(asset)=>typeof asset==="string"&&asset.endsWith("-photo.webp");
+// Render photographic references in the same ink-and-warm-shadow language as the map.
+// Work once per monster, at sprite resolution, rather than per animation frame.
+function paintedSprite(asset,img){
+ if(!paintable(asset))return null;
+ if(paintedSprites.has(asset))return paintedSprites.get(asset);
+ if(!img?.naturalWidth||typeof document==="undefined"||typeof document.createElement!=="function")return null;
+ try{
+  const z=Math.min(1,210/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*z),h=Math.round(img.naturalHeight*z),pad=4;
+  const canvas=document.createElement("canvas");canvas.width=w+pad*2;canvas.height=h+pad*2;
+  const c=canvas.getContext("2d",{willReadFrequently:true});c.drawImage(img,pad,pad,w,h);
+  const nw=canvas.width,nh=canvas.height,im=c.getImageData(0,0,nw,nh),src=im.data;
+  const out=c.createImageData(nw,nh),dst=out.data;
+  const lum=i=>(src[i]*.28+src[i+1]*.58+src[i+2]*.14);
+  const directions=[-4,4,-nw*4,nw*4],ring=[[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]].map(([dx,dy])=>(dy*nw+dx)*4);
+  const step=27, soften=v=>v*.29+Math.round(v/step)*step*.71,clamp=v=>Math.max(0,Math.min(255,v));
+  for(let y=2;y<nh-2;y++)for(let x=2;x<nw-2;x++){
+   const i=(y*nw+x)*4,alpha=src[i+3];
+   let silhouette=0;
+   for(const offset of ring)silhouette=Math.max(silhouette,src[i+offset+3]);
+   const a=alpha/255,edgeAlpha=silhouette/255*(1-a)*.93;
+   const total=a+edgeAlpha;if(!total)continue;
+   let r=src[i]*1.5,g=src[i+1]*1.5,b=src[i+2]*1.5,weight=1.5;
+   const value=lum(i);
+   let peak=0;
+   for(const off of directions){
+    const n=i+off;
+    if(src[n+3]<175)continue;
+    const delta=Math.abs(value-lum(n));peak=Math.max(peak,delta);
+    const k=delta<18?1:delta<36?.36:0;
+    r+=src[n]*k;g+=src[n+1]*k;b+=src[n+2]*k;weight+=k;
+   }
+   const ink=Math.max(0,Math.min(.33,(peak-20)/172))*a;
+   const tone=.62*(soften(value)-value), shadow=Math.max(0,86-value)/86;
+   const rr=clamp((soften(r/weight)*1.02+6+tone)*(1-ink)),gg=clamp((soften(g/weight)*1.02+1+tone)*(1-ink)),bb=clamp((soften(b/weight)*.95+1+tone+shadow*8)*(1-ink*.94));
+   dst[i]=(rr*a+46*edgeAlpha)/total;dst[i+1]=(gg*a+33*edgeAlpha)/total;dst[i+2]=(bb*a+44*edgeAlpha)/total;dst[i+3]=255*total;
+  }
+  c.putImageData(out,0,0);const result={canvas,url:null};paintedSprites.set(asset,result);return result;
+ }catch{return null;}
+}
+function stylePortraits(root){
+ for(const img of root?.querySelectorAll?.("img[data-monster-art]")??[]){
+  const asset=img.getAttribute("data-monster-art");if(!paintable(asset))continue;
+  const finish=()=>{
+   const rendered=paintedSprite(asset,img);
+   if(!rendered||!img.isConnected)return;
+   rendered.url??=rendered.canvas.toDataURL("image/png");img.src=rendered.url;
+  };
+  if(img.complete&&img.naturalWidth)finish();else img.addEventListener("load",finish,{once:true});
+ }
+}
 function localEnemy(c,f,x,y,w,h){
  if(!f.asset)return false;
  const a=customSprites[f.asset]??=(new Image());
  if(!a.src)a.src="./td/battle/"+f.asset;
  if(!a.naturalWidth)return false;
- const z=Math.min(w/a.naturalWidth,h/a.naturalHeight),u=a.naturalWidth*z,v=a.naturalHeight*z;
- c.drawImage(a,x-u/2,y-v,u,v);return true;
+ const rendered=paintedSprite(f.asset,a)?.canvas,picture=rendered??a,pw=rendered?.width??a.naturalWidth,ph=rendered?.height??a.naturalHeight;
+ const z=Math.min(w/pw,h/ph),u=pw*z,v=ph*z;
+ c.drawImage(picture,x-u/2,y-v,u,v);return true;
 }
 function sprite(c,id,x,y,w,h){const a=sprites[id];if(!a?.naturalWidth)return false;const s=Math.min(w/a.naturalWidth,h/a.naturalHeight),u=a.naturalWidth*s,v=a.naturalHeight*s;c.drawImage(a,x-u/2,y-v,u,v);return true;}
 function water(c,m,time){
@@ -384,5 +436,5 @@ function effect(c,f,q,col){
  if(f.kind==="push"){const x=600-q*620;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x+i*12,-10);c.bezierCurveTo(x-68+i*12,132,x+63+i*12,260,x-5+i*12,450);c.strokeStyle=i===0?"#d8ffdb":"#92d4ae";c.lineWidth=6-i;c.stroke();}}
  c.restore();
 }
-return {map,water,poisonGround,gateFire,gateDraw,knight,range,tower,enemy,locomotion,effect};
+return {map,water,poisonGround,gateFire,gateDraw,knight,range,tower,enemy,locomotion,effect,stylePortraits};
 })();

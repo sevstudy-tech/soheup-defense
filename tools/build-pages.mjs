@@ -9,7 +9,7 @@ await fs.cp(input,out,{recursive:true,filter:p=>!p.includes("/server")&&!p.inclu
 for(const less of ["classic","rpg","td/classic"])await fs.rm(path.join(out,less),{recursive:true,force:true});
 await fs.writeFile(path.join(out,".nojekyll"),"");
 let h=await fs.readFile(path.join(out,"index.html"),"utf8");
-h=h.replace(/<script defer src="\.\/td\/game\.js[^"]*"><\/script>/,'<link rel="stylesheet" href="./td/public-auth.css"><script defer src="./td/public-settings.js"></script><script defer src="./td/public-auth.js?v=ensemble2"></script>');
+h=h.replace(/<script defer src="\.\/td\/game\.js[^"]*"><\/script>/,'<link rel="stylesheet" href="./td/public-auth.css"><script defer src="./td/public-settings.js"></script><script defer src="./td/public-auth.js?v=paint1"></script>');
 const guard='<section id="publicGate" aria-labelledby="publicHeading"><div class="public-sign-card"><p>캠페인 · 다섯 지역</p><h1 id="publicHeading">소흡 디펜스</h1><p id="publicMessage" role="status">입장을 준비하는 중…</p><div id="publicGoogle"></div><form id="publicNickForm" hidden><label for="publicNickname">게임 닉네임</label><input id="publicNickname" type="text" autocomplete="off" required minlength="2" maxlength="18" placeholder="2~18자"><button class="solid" type="submit">닉네임 저장하고 시작</button></form></div></section>';
 h=h.replace(/<nav><a href="\.\/classic\/"[^]*?<\/nav>/,'');
 h=h.replace('<body><main class="shell"','<body>'+guard+'<main hidden class="shell"');

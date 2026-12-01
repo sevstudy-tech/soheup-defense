@@ -54,7 +54,7 @@ function sound(kind){
 function save(){book.run=s;stored();}
 function toast(msg){$("alert").textContent=msg;alertUntil=clock+2.8;}
 function button(txt,action,cls="ghost"){return '<button type="button" class="'+cls+'" data-go="'+action+'">'+h(txt)+'</button>';}
-function show(tag,body,type){shutRadial();mode=type;$("tag").textContent=tag;$("content").innerHTML=body;if(!modal.open)modal.showModal();}
+function show(tag,body,type){shutRadial();mode=type;$("tag").textContent=tag;$("content").innerHTML=body;if(!modal.open)modal.showModal();if(type==="codex")TDArt.stylePortraits?.($("content"));}
 function close(){mode="";if(modal.open)modal.close();}
 function view(name){
  setItems(false);if(name!=="battle")void globalThis.TDDaily?.flush();
@@ -527,7 +527,7 @@ function bestiary(tab="monsters",preset=null){
  const wavesFor=k=>m.beats.map((groups,i)=>groups.some(g=>g.type===k)?i+1:null).filter(Boolean);
  const rank=v=>Math.round((v??0)*100)+"%";const portrait=(k,f)=>f.asset??((f.sprite??k)+".webp");
  const list=towers?Object.entries(R.towers).map(([id,t])=>'<article class="codex-foe codex-render"><img src="./td/towers/'+id+'.webp" alt="'+h(t.name)+' 렌더링"><div><b>'+h(t.name)+'</b> <span class="attack-tag">'+h(t.label)+'</span><p>건설 '+t.cost+'G · '+(id==="poison"?"초당 "+t.damage+" 피해 · 이동 약 18% 감소":"기본 공격력 "+t.damage+" · 사거리 "+t.range)+'<br>'+h(t.desc)+'</p>'+(id==='guard'?'<p class="knight-stats">'+[1,2,3].map(lv=>{const k=R.knightStats(lv);return 'Lv.'+lv+' 체력 '+k.hp+' / 공격력 '+k.attack+' / 방어력 '+k.defense;}).join('<br>')+'</p>':'')+'<p>'+h(t.concept)+'</p><div class="job-list"><small>Lv.3 특수 전직 · '+R.JOB_COST+'G · 하나 선택</small>'+R.branches[id].map(j=>'<p><b style="color:'+j.color+'">'+h(j.mark+' '+j.name)+'</b> '+h(j.desc)+'</p>').join("")+'</div></div></article>' ).join(""):
- entries.map(k=>{const f=R.foes[k],stats=full?f:R.foeStats(k,m),waves=full?[]:wavesFor(k);return'<article class="codex-foe codex-render"><button class="codex-portrait" type="button" data-go="foe:'+h(k)+'" aria-label="'+h(f.name)+' 그림 크게 보기"><img src="./td/battle/'+h(portrait(k,f))+'" alt=""></button><div><b>'+h(f.name)+'</b> <span class="attack-tag">'+(f.boss?"최종 보스":f.mini?"중간보스":"일반")+(full?"":waves.length?" · Wave "+waves.join("·"):" · 소환으로 출현")+'</span><p>기본 체력 '+f.hp+' · '+h(stepLabels[f.gait])+ ' '+f.speed+' · 기사 상대 공격력 '+stats.attack+'<br>통과 시 하트 −'+R.leakDamage(f)+' · 물리 방어 '+rank(stats.armor)+' · 마법 저항 '+rank(stats.resist)+' · 독 저항 '+rank(f.poison)+'</p><p>'+h(f.tip)+'</p></div></article>';}).join("");
+ entries.map(k=>{const f=R.foes[k],stats=full?f:R.foeStats(k,m),waves=full?[]:wavesFor(k);return'<article class="codex-foe codex-render"><button class="codex-portrait" type="button" data-go="foe:'+h(k)+'" aria-label="'+h(f.name)+' 그림 크게 보기"><img src="./td/battle/'+h(portrait(k,f))+'" data-monster-art="'+h(portrait(k,f))+'" alt="" loading="lazy"></button><div><b>'+h(f.name)+'</b> <span class="attack-tag">'+(f.boss?"최종 보스":f.mini?"중간보스":"일반")+(full?"":waves.length?" · Wave "+waves.join("·"):" · 소환으로 출현")+'</span><p>기본 체력 '+f.hp+' · '+h(stepLabels[f.gait])+ ' '+f.speed+' · 기사 상대 공격력 '+stats.attack+'<br>통과 시 하트 −'+R.leakDamage(f)+' · 물리 방어 '+rank(stats.armor)+' · 마법 저항 '+rank(stats.resist)+' · 독 저항 '+rank(f.poison)+'</p><p>'+h(f.tip)+'</p></div></article>';}).join("");
  const scope=full?"지도 · 전체 도감":m.tag;
  const tabs=full?"":'<div class="review-tabs">'+button("타워 도감","bestiary:towers",towers?"solid":"ghost")+button("이번 스테이지 몬스터","bestiary:monsters",towers?"ghost":"solid")+'</div>';
  const back=codexScope.from==="stage"?button("전투 준비로","codex-back","solid"):full?button("지도 메뉴로","codex-back","solid"):button("닫기","close","solid");
@@ -587,7 +587,7 @@ function action(id){
  if(k==="world-codex"&&mode==="hub"&&mapOpen)return bestiary("monsters",{id:0,from:"hub",full:true});
  if(k==="codex-back"&&mode==="codex")return codexScope?.from==="stage"?openStage(codexScope.id):hub("materials");
  if(k==="foe"&&mode==="codex"&&Object.hasOwn(R.foes,x)){
-  const f=R.foes[x];return show("몬스터 도감",'<h2>'+h(f.name)+'</h2><figure class="foe-portrait"><img alt="'+h(f.name)+' 그림" src="./td/battle/'+h(f.asset??((f.sprite??x)+'.webp'))+'"></figure><p>'+h(f.tip)+'</p>'+button("몬스터 목록","bestiary:monsters","solid"),"codex");
+  const f=R.foes[x];return show("몬스터 도감",'<h2>'+h(f.name)+'</h2><figure class="foe-portrait"><img alt="'+h(f.name)+' 그림" src="./td/battle/'+h(f.asset??((f.sprite??x)+'.webp'))+'" data-monster-art="'+h(f.asset??'')+'"></figure><p>'+h(f.tip)+'</p>'+button("몬스터 목록","bestiary:monsters","solid"),"codex");
  }
  if(k==="fullscreen")return fullscreen();
  if(k==="combat-menu")return combatMenu();
