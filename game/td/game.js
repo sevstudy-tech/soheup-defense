@@ -4,7 +4,12 @@ const R=TD,OPS=TDOperations,$=id=>document.getElementById(id),modal=$("modal"),c
 let radialOpen=false, ledgerGroup="all",ledgerSort="count", itemsOpen=false, dailyModule=null,dailyView=null,dailyRevealed=false,dailyToken=0;
 let previousHearts=null,codexScope=null;
 const saveKey="soheup-td-world-v1",legacyKey="soheup-td-v1",h=t=>String(t??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
-const exam=globalThis.EXAM??[], bank=exam.length?exam:STUDY, byID=new Map([...STUDY,...exam].map(q=>[q.id,q]));
+const exam=globalThis.EXAM??[], courseBank=globalThis.TD_COURSE_BANK??[], bank=courseBank.length?courseBank:exam.length?exam:STUDY,
+ byID=new Map([...STUDY,...exam,...courseBank].map(q=>[q.id,q]));
+const courseCoverage=globalThis.TD_COURSE_COVERAGE??{report:[],missing:[],target:0};
+const courseByKey=new Map(courseCoverage.report.map(l=>["lesson-"+l.date+"-"+l.period,l]));
+const lessonMode=g=>typeof g==="string"&&g.startsWith("lesson-");
+const matchesScope=(q,g)=>g==="auto"||g==="random"||!g?true:lessonMode(g)?q.lessonKey===g.slice(7):q.group===g;
 let book={stars:Array(R.maps.length).fill(0),mistakes:{},run:null};
 try{const old=JSON.parse(localStorage.getItem(saveKey));if(old&&Array.isArray(old.stars)&&old.stars.length===R.maps.length)book=old;
  else if(old?.stars?.length===40&&R.maps.length===50){
@@ -130,8 +135,8 @@ function resume(){
  view("battle");close();makePads();drawQuiz();update(true);scrollTop();
 }
 function loadMap(id,g="auto",daily=null,filter="all"){
- if(!R.maps[id]||id>OPS.frontier(book.stars)||g!=="auto"&&g!=="random"&&!topicByGroup.has(g))return;
- const wrongPool=filter==="wrong"||filter==="pending"?bank.filter(q=>(g==="auto"||g==="random"||q.group===g)&&book.mistakes[q.id]&&(filter!=="pending"||!book.mistakes[q.id].cleared)):null;
+ if(!R.maps[id]||id>OPS.frontier(book.stars)||g!=="auto"&&g!=="random"&&!topicByGroup.has(g)&&!courseByKey.has(g))return;
+ const wrongPool=filter==="wrong"||filter==="pending"?bank.filter(q=>matchesScope(q,g)&&book.mistakes[q.id]&&(filter!=="pending"||!book.mistakes[q.id].cleared)):null;
  if(wrongPool&&!wrongPool.length){$("scopeEmpty").textContent="이 주제에는 조건에 맞는 오답이 없어. 주제를 바꾸거나 ‘전체’를 선택해.";return;}
  book.stageTopics[id]=g;s=R.newRun(id);previousHearts=null;s.topic=g;if(wrongPool){s.practiceIds=wrongPool.map(q=>q.id);s.practiceMode=filter;}if(daily)s.daily=daily;dailyView=null;dailyRevealed=false;selection=0;speed=1;fx=[];impactAt=-10;defeatAt=0;staticMap=null;save();resume();toast("준비 15초 · 문제를 풀고 타워를 세워");
 }
@@ -169,7 +174,7 @@ function syncLayout(){
 function layout(){
  shutRadial();show("같은 게임, 다른 화면 배치",'<h2>화면 모드</h2><p>모바일은 전장 위, 문제 아래. 태블릿은 화면이 넓을 때 전장과 문제를 나란히 놓아.</p><div class="modal-actions">'+OPS.layouts.map(k=>button(OPS.labels[k],"layout-set:"+k,book.layout===k?"solid":"ghost")).join("")+button("닫기","close")+'</div>',"layout");
 }
-function scopeName(g){return g==="random"?"랜덤 · 미풀이 이어서":topicByGroup.get(g)??"웨이브별 기본 주제";}
+function scopeName(g){return g==="random"?"랜덤 · 미풀이 이어서":(courseByKey.get(g)?.title??topicByGroup.get(g)??"웨이브별 기본 주제");}
 function openStage(i){
  const m=R.maps[i];if(!m)return;
  if(i>OPS.frontier(book.stars)){
@@ -178,25 +183,28 @@ function openStage(i){
  shutRadial();
  const current=hasBattle()&&i===s.map;
  stageChoice=i;const g=book.stageTopics[i]??"auto";
+ const courseOptions=courseByKey.size?'<optgroup label="교시별 문제은행">'+[...courseByKey].map(([mode,l])=>{const c=statsFor(mode);return '<option value="'+h(mode)+'"'+(g===mode?" selected":"")+'>'+h(Math.floor(l.date/100)+"/"+(l.date%100)+" "+l.period+"교시 "+l.title+" · "+c.done+"/"+c.total)+'</option>';}).join("")+'</optgroup>':"";
  const options='<option value="auto"'+(g==="auto"?" selected":"")+'>자동 · 웨이브마다 기본 주제</option><option value="random"'+(g==="random"?" selected":"")+'>랜덤 · 아직 안 푼 문제 이어서</option>'+
  (waves??[]).map((list,k)=>'<optgroup label="'+h(OPS.sections[k]??"기타")+'">'+list.map(([id,name])=>{
   const c=statsFor(id);return '<option value="'+h(id)+'"'+(id===g?" selected":"")+'>'+h(name)+' · '+c.done+'/'+c.total+' 풀이</option>';
- }).join("")+'</optgroup>').join("");
+ }).join("")+'</optgroup>').join("")+courseOptions;
  show(m.tag,'<h2>'+h(m.name)+'</h2><p>'+m.paths.length+'개 침공로 · 준비 15초 · 3웨이브</p><p class="scope-hint">'+h(m.tactics)+'</p>'+(m.tacticNote?'<p class="stage-tactic">'+h(m.tacticNote)+'</p>':'')+
  '<label class="scope-pick" for="scopeChoice">이번 전투 문제 주제</label><select class="scope-select" id="scopeChoice">'+options+'</select><label class="scope-pick da-filter" for="scopeFilter">출제 범위</label><select class="scope-select" id="scopeFilter"><option value="all">전체 문제</option><option value="wrong">틀린 적 있는 문제만</option><option value="pending">아직 다시 맞히지 못한 오답만</option></select><p id="scopeEmpty" class="da-warning" role="status"></p><p class="scope-hint">랜덤은 전체 주제에서 안 푼 문제만 뽑아. 주제를 직접 고르면 세 웨이브 모두 그 주제에서 나와.'+(hasBattle()?' 새로 시작하면 진행 중인 전투를 대체해. 별과 학습 기록은 그대로 남아.':'')+'</p>'+
  '<div class="modal-actions">'+(current?button("현재 전투 이어하기","resume","solid"):"")+button(current?"새로 시작":"전투 시작","load:"+i,current?"ghost":"solid")+button("이 스테이지 적 도감","stage-codex")+button("Daily Anatomy 사진 퀴즈","daily-stage")+button("취소","close")+'</div>',"stage");
 }
-const statsFor=g=>OPS.coverage(g?bank.filter(q=>q.group===g):bank,book.progress);
+const statsFor=g=>OPS.coverage(g?bank.filter(q=>matchesScope(q,g)):bank,book.progress);
 function progressDetail(raw="all"){
- shutRadial();const g=topicByGroup.has(raw)?raw:null;
+ shutRadial();const g=topicByGroup.has(raw)||courseByKey.has(raw)?raw:null;
  const row=(label,key,c)=>'<button type="button" class="progress-row" data-go="progress:'+key+'"><div><strong>'+h(label)+'</strong><small>'+c.done+' / '+c.total+'</small></div><progress aria-label="'+h(label)+' 풀이 진도" max="'+Math.max(1,c.total)+'" value="'+c.done+'"></progress><span>정답 경험 '+c.correct+' · 미풀이 '+c.left+'</span></button>';
  const c=statsFor(g);
- const detail=g?'<ul class="progress-questions">'+bank.filter(q=>q.group===g).map(q=>{
+ const label=l=>Math.floor(l.date/100)+"/"+(l.date%100)+" "+l.period+"교시 "+l.title;
+ const coverage=courseByKey.size?'<section class="progress-section"><h3>교시별 범위 · '+courseByKey.size+' / '+(courseByKey.size+courseCoverage.missing.length)+'교시</h3><p>'+bank.length+'문제 작성 · 목표 '+courseCoverage.target+'문제</p>'+[...courseByKey].map(([k,l])=>row(label(l)+" · "+l.sourceType,k,statsFor(k))).join("")+(courseCoverage.missing.length?'<details><summary>아직 문제 없는 교시 '+courseCoverage.missing.length+'개</summary><ul>'+courseCoverage.missing.map(l=>'<li>'+h(label(l))+'</li>').join("")+'</ul></details>':'')+'</section>':'';
+ const detail=g?'<ul class="progress-questions">'+bank.filter(q=>matchesScope(q,g)).map(q=>{
   const p=book.progress[q.id],state=p?.correct?"맞힌 적 있음":p?.attempts?"풀이 · 아직 오답":"미풀이";
   return '<li><span>'+h(q.title)+'</span><b data-correct="'+Boolean(p?.correct)+'">'+state+'</b></li>';
  }).join("")+'</ul><div class="modal-actions">'+button("이 주제 오답","ledger-filter:"+g)+button("전체 진도","progress:all","solid")+'</div>':
  (waves??[]).map((w,i)=>'<section class="progress-section"><h3>'+h(OPS.sections[i])+'</h3>'+w.map(([k,n])=>row(n,k,statsFor(k))).join("")+'</section>').join("");
- show("소화와 흡수 Ⅱ · 학습 기록",'<h2>'+h(g?scopeName(g):"학습 진도")+'</h2><div class="progress-summary"><div><strong>'+c.done+' / '+c.total+'</strong><span>푼 문제</span></div><div><strong>'+c.correct+'</strong><span>맞힌 적 있음</span></div><div><strong>'+c.left+'</strong><span>미풀이</span></div></div><p>답을 낸 서로 다른 문제 수야. 넘긴 문제는 제외하고, 예전 기록은 남아 있던 오답만 합산했어. 문족은 아직 연결하지 않았어.</p>'+detail+'<div class="modal-actions">'+button("닫기","close")+'</div>',"progress");
+ show("소화와 흡수 Ⅱ · 학습 기록",'<h2>'+h(g?scopeName(g):"학습 진도")+'</h2><div class="progress-summary"><div><strong>'+c.done+' / '+c.total+'</strong><span>푼 문제</span></div><div><strong>'+c.correct+'</strong><span>맞힌 적 있음</span></div><div><strong>'+c.left+'</strong><span>미풀이</span></div></div><p>답을 낸 서로 다른 문제 수야. 넘긴 문제는 제외하고, 예전 기록은 남아 있던 오답만 합산했어. 새 문제은행의 진도만 집계해. 기존 오답은 오답 노트에 남아 있어. 문족 원문은 넣지 않았어.</p>'+detail+(!g?coverage:"")+'<div class="modal-actions">'+button("닫기","close")+'</div>',"progress");
 }
 function combatMenu(){
  show("전투 패널",'<h2>전투 설정</h2><div class="modal-actions">'+button(audioOn?"음향 끄기":"음향 켜기","sound")+button("화면 모드","layout")+button("방어 교범","help")+button("학습 진도","progress")+button("오답 노트","ledger")+button("전투로 돌아가기","close","solid")+'</div>',"combat-menu");
@@ -366,12 +374,12 @@ function update(force=false){
 }
 const waves=globalThis.EXAM_WAVES, topicByGroup=new Map(waves?.flat()??[]);
 function quizWave(){return Math.max(1,Math.min(R.maps[s.map].waves.length,s.wave+(s.phase==="ready"?1:0)));}
-function group(){if(s.topic==="random")return null;if(topicByGroup.has(s.topic))return s.topic;return R.maps[s.map].quizGroups?.[quizWave()-1]??null;}
+function group(){if(s.topic==="random"||lessonMode(s.topic))return null;if(topicByGroup.has(s.topic))return s.topic;return R.maps[s.map].quizGroups?.[quizWave()-1]??null;}
 function shuffle(q){
  const o=q.options.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}return o;
 }
 function nextQuestion(){
- const g=group(), base=s.practiceIds?bank.filter(q=>s.practiceIds.includes(q.id)):bank;
+ const g=group(), base=s.practiceIds?bank.filter(q=>s.practiceIds.includes(q.id)):lessonMode(s.topic)?bank.filter(q=>matchesScope(q,s.topic)):bank;
  const onlyNew=s.topic==="random"&&!s.practiceIds&&!s.randomReview;
  const usable=onlyNew?base.filter(q=>!book.progress[q.id]?.attempts):base,groupBank=usable.filter(q=>!g||q.group===g),pool=groupBank.length?groupBank:usable;
  if(!pool.length){delete s.pending;return;}
@@ -411,7 +419,7 @@ function drawQuiz(){
  const p=s.pending,q=byID.get(p?.id), f=$("quizFeedback");
  if(["won","lost"].includes(s.phase)){$("quizCard").innerHTML='<p class="quiz-end">전투가 끝났어. 다음 방어전에서 다시 골드를 모을 수 있어.</p>';}
  else if(!q)$("quizCard").innerHTML=strict?'<p class="quiz-end">안 푼 문제를 모두 풀었어. 원하면 이전 문제를 복습할 수 있어.</p>'+button("복습 문제 켜기","random-review","ghost"):'<p>이 전투에 쓸 문제가 없어. 지도에서 출제 범위를 다시 골라줘.</p>';
- else $("quizCard").innerHTML='<div class="quiz-label"><span>'+(q.exam?'웨이브 '+quizWave()+' · ':'')+h(q.topic)+(s.practiceIds?' · 오답만':'')+'</span><span>문제 '+s.asked+'</span></div>'+(q.exam?'':'<h3>'+h(q.title)+'</h3>')+'<p class="setup">'+h(q.setup)+'</p>'+figure(q)+'<p class="prompt">'+h(q.question)+'</p>'+choices(q,p.o,"answer")+'<div class="quiz-foot">'+button("건너뛰기","answer:skip:"+q.id)+"</div>";
+ else $("quizCard").innerHTML='<div class="quiz-label"><span>'+(q.exam?'웨이브 '+quizWave()+' · ':'')+h(q.topic)+(q.bankSource?' · '+h(q.bankSource):'')+(s.practiceIds?' · 오답만':'')+'</span><span>문제 '+s.asked+'</span></div>'+(q.exam?'':'<h3>'+h(q.title)+'</h3>')+'<p class="setup">'+h(q.setup)+'</p>'+figure(q)+'<p class="prompt">'+h(q.question)+'</p>'+choices(q,p.o,"answer")+'<div class="quiz-foot">'+button("건너뛰기","answer:skip:"+q.id)+"</div>";
  if(!s.lastQuiz||!byID.has(s.lastQuiz.id)){f.innerHTML="";return;}
  const prev=s.lastQuiz,k=byID.get(prev.id),ok=prev.result==="right",skip=prev.result==="skip";
  f.innerHTML='<details class="review '+(ok?'right':skip?'neutral':'wrong')+'"><summary><strong>'+(ok?(prev.delta?'정답 +'+prev.delta+'G':'정답 · 반복 풀이 0G'):skip?'건너뜀 · 0G':'오답 '+prev.delta+'G')+'</strong><span>이전 문제 해설</span></summary>'+itemExplanation(k,prev.pick,true)+'</details>';
@@ -446,7 +454,7 @@ function result(){
 function ledger(){
  reviewRun=null;
  const all=Object.keys(book.mistakes).map(id=>byID.get(id)).filter(Boolean).sort((a,b)=>(book.mistakes[b.id].at??0)-(book.mistakes[a.id].at??0));
- const filtered=ledgerGroup==="all"?all:all.filter(q=>q.group===ledgerGroup);
+ const filtered=ledgerGroup==="all"?all:all.filter(q=>matchesScope(q,ledgerGroup));
  const pending=filtered.filter(q=>!book.mistakes[q.id].cleared), qs=TDSchedule.sort(ledgerTab==="all"?filtered:pending,book.mistakes,ledgerSort);
  const filter='<div class="ledger-filter"><label for="ledgerCategory">문제 주제</label><select id="ledgerCategory" class="scope-select"><option value="all">전체</option>'+[...topicByGroup].map(([k,v])=>'<option value="'+h(k)+'" '+(ledgerGroup===k?"selected":"")+'>'+h(v)+'</option>').join("")+'</select></div>';
  const tabs='<div class="review-tabs">'+button("다시 풀 문제 "+pending.length,"ledger-tab:pending",ledgerTab==="pending"?"solid":"ghost")+button("전체 오답 기록 "+all.length,"ledger-tab:all",ledgerTab==="all"?"solid":"ghost")+'</div>';
@@ -518,7 +526,7 @@ function action(id){
  if(k==="hub-help")return help(true);
  if(k==="ledger")return ledger();
  if(k==="ledger-sort"&&["count","schedule","teacher"].includes(x)){ledgerSort=x;return ledger();}
- if(k==="ledger-filter"){ledgerGroup=topicByGroup.has(x)?x:"all";return ledger();}
+ if(k==="ledger-filter"){ledgerGroup=topicByGroup.has(x)||courseByKey.has(x)?x:"all";return ledger();}
  if(k==="progress")return progressDetail(x);
  if(k==="layout")return layout();
  if(k==="layout-set"&&mode==="layout"&&OPS.layouts.includes(x)){book.layout=x;syncLayout();stored();return close();}

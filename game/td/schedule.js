@@ -42,6 +42,7 @@ const TDSchedule=(()=>{
  ];
  const ko=new Intl.Collator("ko");
  function lecture(q){
+  if(q.lecture){const {date,period,teacher,title}=q.lecture;return {date,period,teacher,title,when:Math.floor(date/100)+"/"+(date%100)+" "+period+"교시"};}
   const m=/^e(\d+)$/.exec(q.id),l=m&&lectures[ordered[Number(m[1])-1]];
   if(!l)return null;
   return {date:l[0],period:l[1],teacher:l[2],title:l[3],when:Math.floor(l[0]/100)+"/"+(l[0]%100)+" "+l[1]+"교시"};
