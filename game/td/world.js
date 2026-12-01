@@ -21,13 +21,25 @@ const layouts=[
  {a:[[-24,69],[148,69],[208,127],[260,127],[314,183],[396,183],[465,242],[625,242]],b:[[-24,357],[146,357],[202,307],[270,307],[321,256],[396,183]],c:[[-24,211],[129,211],[188,211],[255,191],[314,183]]}
 ];
 const rosters=[
- ["acid","goblin","chalk","ring","monkeyno","chalk","pigjae","wave","stone","chalk"],
+ ["acid","wave","chalk","ring","skip","chalk","portal","wave","stone","chalk"],
  ["frost","orderly","frost","spore","ring","orderly","portal","frost","stone","orderly"],
- ["sterile","stone","ring","anesthetic","busseu","spore","anesthetic","sterile","busseu","anesthetic"],
- ["ember","stone","portal","tox","acid","pigjae","ember","tox","portal","ember"],
+ ["sterile","stone","ring","anesthetic","scrub","spore","anesthetic","sterile","ring","anesthetic"],
+ ["ember","stone","portal","spore","acid","stone","ember","spore","portal","ember"],
  ["seraph","portal","stone","seraph","frost","seraph","seraph","ember","portal","seraph"]
 ];
-const captains=[["professor","dongjae","professor"],["frostguard","mender","frostguard"],["orwarden","ikik","orwarden"],["cinder","defcon","hexguard"],["hexguard","frostguard","hexguard"]];
+const newFoes=[
+ [["registrar",0],["watchman",2],["loungeKeeper",5],["lockerGhost",8]],
+ [["triage",0],["headNurse",2],["thorax",5],["specimen",8]],
+ [["scrub",0],["scopeCrawler",2],["coag",5],["anesthesiaChief",8]],
+ ["bilirubin","ischemia","ammonia","ascites","necrosis","fibrosis","lipase","cholesterol","varix","fulminant"].map((k,i)=>[k,i]),
+ ["pavlov","fleming","hygieia","banting","warren","panacea","marshall","galen","askle","oath"].map((k,i)=>[k,i])
+];
+const guestFoes=[
+ [[1,"goblin",1,3],[3,"monkeyno",1,4],[5,"pigjae",2,3],[7,"dongjae",0,-1]],
+ [[1,"busseu",1,3],[3,"tox",1,4],[5,"ikik",0,-1],[7,"defcon",1,-1]],
+ [],[],[]
+];
+const captains=[["professor","warden","professor"],["frostguard","mender","frostguard"],["orwarden","mender","orwarden"],["cinder","warden","hexguard"],["hexguard","frostguard","hexguard"]];
 const bosses=["campboss","snowboss","orboss","hellboss","divineboss"];
 function dist(x,y,paths){let m=1e6;for(const l of paths)for(let i=1;i<l.length;i++){const [a,b]=l[i-1],[u,v]=l[i],dx=u-a,dy=v-b,k=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));m=Math.min(m,Math.hypot(x-a-dx*k,y-b-dy*k));}return m;}
 function pads(paths,seed){
@@ -53,13 +65,13 @@ const maps=regions.flatMap((region,chapter)=>region.names.map((name,i)=>{
  const profiles=[
   ["armor","stone","chalk","결석 골렘의 물리 방어를 마법으로 뚫고, 조교는 화살로 마무리해."],
   ["resist","frost","orderly","빙결령의 마법 저항이 높아. 화살과 대포를 배치해."],
-  ["surge","monkeyno","pigjae","돌진·도약이 섞여 와. 첫 굽이와 마지막 길목에 나눠 배치해."],
+  ["surge","skip","wave","돌진·도약이 섞여 와. 첫 굽이와 마지막 길목에 나눠 배치해."],
   ["swarm","ring","wave","장중첩 적은 쓰러지면 둘로 갈라져. 대포를 합류점에 둬."],
   ["suture","sterile","anesthetic","봉합 유령과 마취 가스령은 서로 다른 상성을 요구해. 하나의 타워에 몰아주지 마."],
-  ["hazard","tox","ember","톡식이는 독에 강하고 불씨는 돌진해. 화살·대포와 마법의 조합이 좋아."],
+  ["hazard","spore","ember","포자군은 독을 버티고 불씨는 돌진해. 물리와 마법을 함께 준비해."],
   ["mixed","stone","portal","갑옷 골렘은 마법, 문맥 그림자는 물리 공격에 약해. 두 계열의 사거리를 겹쳐."],
   ["zeal","seraph","frost","천사는 여러 저항을 지녔고 빙결령은 마법을 버텨. 대포와 다른 계열을 섞어."],
-  ["bastion","stone","tox","결석 골렘과 톡식이를 같이 보내. 골렘용 마법과 독에 기대지 않는 화력을 함께 준비해."]
+  ["bastion","stone","spore","결석 골렘과 독에 강한 포자군이 같이 나와. 골렘에는 마법, 무리에는 대포를 써."]
  ];
  const byRegion=[[0,2,3,0],[1,0,3,1],[4,0,4,3,6],[5,6,2,8,6],[7,6,2,7,6]];
  const [profile,front,back,note]=profiles[byRegion[chapter][i%byRegion[chapter].length]];
@@ -68,12 +80,20 @@ const maps=regions.flatMap((region,chapter)=>region.names.map((name,i)=>{
   sets[1][4]=front;sets[2][3]=front;sets[2][5]=back;
   if(chapter>=3){sets[2][2]=back;sets[1][2]=front;}
  }
+ // Guarantee campaign debuts in order; earlier entrants remain in the rotation.
+ const seen=newFoes[chapter].filter(x=>x[1]<=i);
+ const latest=seen.at(-1)[0],earlier=seen[Math.floor(i/2)%seen.length][0];
+ sets[0][3]=earlier;
+ sets[1][3]=latest;
+ if(i>=2)sets[2][4]=latest;
+ const guests=guestFoes[chapter].filter(x=>x[0]===i);
+ for(const [,key,w,k] of guests)if(k>=0)sets[w][k]=key;
  const beats=sets.map((types,w)=>{
   const n=[1,4,2,3,4,5];if(i>=4)n[4]++;if(chapter>=3)n[5]++;if(w===2&&i>=7)n[3]++;if(chapter===4&&i>=6)n[2]++;
   const at=[1,7.75,16.1,24.3,33.4,42.6], accent=i%4;
   const nudge=(k)=>k===0?0:(accent-1.5)*[0,.6,.85,1.14,.54,.65][k];
   const groups=types.map((type,k)=>({type,count:n[k],at:at[k]+nudge(k),gap:k===0?0:(k===1?1.02:.83)+(k===2?.42:0)-Math.min(.22,chapter*.035+i*.012),lane:(Math.floor(k/2)+w+Math.floor(i/2))%paths.length,split:paths.length>1&&k>=2&&(accent===2||k===4&&w>0)}));
-  groups.push({type:w===2?bosses[chapter]:cap[(t+w)%3],count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
+  groups.push({type:w===2?bosses[chapter]:(guests.find(g=>g[2]===w&&g[3]===-1)?.[1]??cap[(t+w)%3]),count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
   return groups;
  });
  const waves=beats.map(v=>v.map(o=>o.type+":"+o.count).join(" "));
@@ -85,7 +105,7 @@ const maps=regions.flatMap((region,chapter)=>region.names.map((name,i)=>{
   ["신전 계단에 물리와 마법을 섞어","회복하는 적은 한 구간에서 집중 공격해","여러 저항을 가진 적에는 한 종류만 쓰지 마","세 입구가 만나는 안쪽 회랑을 지켜"]
  ][chapter][i%4];
 
- return {id,name,tag:`${chapter+1}-${i+1} / ${region.name}`,desc:paths.length+"개 침공로 · "+region.sub,chapter,tone:region.tone,level:i+1,paths,pads:pads(paths,id),waves,beats,tactics,profile:hasElite?profile:"starter",tacticNote:hasElite?note:"",quizGroups:[0,1,2].map(w=>region.bank[(i*2+w)%region.bank.length]),difficulty:Math.round((1.04+chapter*.31+i*.030)*100)/100,speed:1+chapter*.039+i*.004,seed:id};
+ return {id,name,tag:`${chapter+1}-${i+1} / ${region.name}`,desc:paths.length+"개 침공로 · "+region.sub,chapter,tone:region.tone,level:i+1,paths,pads:pads(paths,id),waves,beats,tactics,profile:hasElite?profile:"starter",tacticNote:hasElite?note:"",quizGroups:[0,1,2].map(w=>region.bank[(i*2+w)%region.bank.length]),difficulty:Math.round((1.04+chapter*.287+i*.027)*100)/100,speed:1+chapter*.010+i*.001,seed:id};
 }));
 const out={maps,regions};
 if(typeof module!=="undefined") module.exports=out;else root.TDWorld=out;

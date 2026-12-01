@@ -236,6 +236,15 @@ function map(m,index){
 const ids=["acinar","buffer","bile","acid","wave","stone","skip","ring","bud","portal","boss","shell","guard","knight","poison","professor","orderly","suture","imp","angel","aristotle","dongjae","defcon","goblin","ikik","pigjae","busseu","monkeyno","tox"];
 const towerIds=new Set(["acinar","buffer","bile","guard","poison"]);
 const sprites=Object.fromEntries(ids.map(id=>{const a=new Image();a.src="./td/"+(towerIds.has(id)?"towers/":"battle/")+id+".webp";return [id,a]}));
+const customSprites={};
+function localEnemy(c,f,x,y,w,h){
+ if(!f.asset)return false;
+ const a=customSprites[f.asset]??=(new Image());
+ if(!a.src)a.src="./td/battle/"+f.asset;
+ if(!a.naturalWidth)return false;
+ const z=Math.min(w/a.naturalWidth,h/a.naturalHeight),u=a.naturalWidth*z,v=a.naturalHeight*z;
+ c.drawImage(a,x-u/2,y-v,u,v);return true;
+}
 function sprite(c,id,x,y,w,h){const a=sprites[id];if(!a?.naturalWidth)return false;const s=Math.min(w/a.naturalWidth,h/a.naturalHeight),u=a.naturalWidth*s,v=a.naturalHeight*s;c.drawImage(a,x-u/2,y-v,u,v);return true;}
 function water(c,m,time){
  const index=paintIndex[m.chapter];
@@ -272,14 +281,14 @@ function gateDraw(c,y,index,life,time,impact=0,reduced=false){
  }
  c.restore();
 }
-function knight(c,g,level,time){
+function knight(c,g,level,time,max=25+level*12){
  if(g.hp<=0)return;
  const bob=g.fighting?Math.sin(time*14)*1.2:Math.sin((g.step??0)*21)*1.7, size=26+(level-1)*3;
  ellipse(c,g.x,g.y+2,10,4,"#151e1dc4");
  c.save();c.translate(g.x,g.y+bob);c.scale(g.face<0?1:-1,1);
  if(!sprite(c,"knight",0,3,size,size+7)){ellipse(c,0,-6,9,10,"#729b93","#202525",1.4);ellipse(c,4,-5,5,7,"#ebcc7c","#20443e",1.3);}
  c.restore();
- const max=25+level*12;if(g.hp<max){line(c,[[g.x-8,g.y-size],[g.x+8,g.y-size]],"#1b2321",3);line(c,[[g.x-8,g.y-size],[g.x-8+16*g.hp/max,g.y-size]],"#a5efb4",1.6);}
+ if(g.hp<max){line(c,[[g.x-8,g.y-size],[g.x+8,g.y-size]],"#1b2321",3);line(c,[[g.x-8,g.y-size],[g.x-8+16*g.hp/max,g.y-size]],"#a5efb4",1.6);}
 }
 function range(c,x,y,r){ellipse(c,x,y,r,r,"#fff1ad13","#fff0bb9c",1.2);}
 function tower(c,t,x,y,time,shot,def){
@@ -326,7 +335,7 @@ function enemy(c,e,f,time,map){
  if(e.onPoison)ellipse(c,x,y,sz+3,5,"#84bf43aa");
  if(e.boost||e.haste>0)glow(c,x-6,y,sz*1.2,"#ffb962a0");
  c.translate(x+gait.x,y+4+gait.y);c.rotate(gait.rotate);c.scale(gait.sx,gait.sy);
- if(!sprite(c,f.sprite??((map===1&&e.type==="stone")?"shell":e.type),0,0,sz*(f.feature?3.62:3.35),sz*(f.feature?3.49:3.15))){ellipse(c,0,-sz*.73,sz,sz,f.c,shade,1.5);ellipse(c,-3,-sz*.73,1.4,2,shade);ellipse(c,4,-sz*.73,1.4,2,shade);}
+ if(!localEnemy(c,f,0,0,sz*3.7,sz*3.47)&&!sprite(c,f.sprite??((map===1&&e.type==="stone")?"shell":e.type),0,0,sz*(f.feature?3.62:3.35),sz*(f.feature?3.49:3.15))){ellipse(c,0,-sz*.73,sz,sz,f.c,shade,1.5);ellipse(c,-3,-sz*.73,1.4,2,shade);ellipse(c,4,-sz*.73,1.4,2,shade);}
  c.restore();
  if(e.hp<e.max||f.boss||f.mini||e.type==="boss"){
   const yy=y-sz*2.55-2;line(c,[[x-sz,yy],[x+sz,yy]],"#282220",4.5);

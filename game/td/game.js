@@ -139,8 +139,11 @@ function renderRadial(){
  const panel=$("radial"),m=R.maps[s.map],p=m.pads[selection];
  if(!radialOpen||!p||!["ready","fight"].includes(s.phase)||mapOpen){panel.hidden=true;return;}
  const a=$("field"),w=a.clientWidth||360,d=a.clientHeight||264,[ax,ay]=p,existing=s.towers[selection];
- const entries=existing?[
-  {key:"upgrade",icon:"↑",image:existing.type,label:existing.lv===3?"최고 레벨":"Lv."+(existing.lv+1)+" 강화",price:existing.lv===3?"완료":R.price(s,selection,existing.type)+"G",disabled:existing.lv===3||s.gold<R.price(s,selection,existing.type)},
+ const activeJob=R.job(existing),entries=existing?.lv===3&&!activeJob?[
+  ...R.branches[existing.type].map(j=>({key:"job:"+j.id,image:existing.type,icon:j.mark,label:j.name+" · "+j.desc,short:j.name,price:R.JOB_COST+"G",color:j.color,disabled:s.gold<R.JOB_COST})),
+  {key:"sell",icon:"×",label:"철거",price:"+"+Math.floor(existing.spent*.55)+"G"}
+ ]:existing?[
+  {key:"upgrade",icon:"↑",image:existing.type,label:existing.lv===3?(activeJob?.name??"최고 레벨"):"Lv."+(existing.lv+1)+" 강화",price:existing.lv===3?(activeJob?.mark??"완료"):R.price(s,selection,existing.type)+"G",disabled:existing.lv===3||s.gold<R.price(s,selection,existing.type)},
   {key:"sell",icon:"×",label:"철거",price:"+"+Math.floor(existing.spent*.55)+"G"}
  ]:Object.entries(R.towers).map(([id,t])=>({key:"build:"+id,image:id,label:t.name,price:t.cost+"G",disabled:s.gold<t.cost}));
  const pos=OPS.radial(w,d,ax*w/600,ay*d/440,entries.length), pt=([x,y])=>'left:'+x+'px;top:'+y+'px';
@@ -148,8 +151,8 @@ function renderRadial(){
  panel.innerHTML='<svg class="radial-rods" viewBox="0 0 '+w+' '+d+'" aria-hidden="true">'+
  pos.options.map(([x,y])=>'<path d="M'+pos.x+' '+pos.y+'L'+x+' '+y+'"/>').join("")+'<path class="stem" d="M'+pos.px+' '+pos.py+'L'+pos.x+' '+pos.y+'"/></svg>'+
  '<button class="radial-close" type="button" data-go="dock-close" aria-label="타워 메뉴 닫기" style="'+pt([pos.x,pos.y])+'">×</button>'+
- entries.map((v,i)=>'<button type="button" class="radial-choice" style="'+pt(pos.options[i])+';--d:'+i+';--origin-x:'+(pos.x-pos.options[i][0])+'px;--origin-y:'+(pos.y-pos.options[i][1])+'px" data-go="'+v.key+'" aria-label="'+h(v.label+" "+v.price)+'" title="'+h(v.label+" "+v.price)+'" '+(v.disabled?'disabled':'')+'>'+
- (v.image?'<img src="./td/towers/'+v.image+'.webp" alt="">':'')+(v.icon?'<i aria-hidden="true">'+v.icon+'</i>':'')+'<b>'+h(v.price)+'</b></button>').join("");
+ entries.map((v,i)=>'<button type="button" class="radial-choice" style="'+pt(pos.options[i])+';--d:'+i+';'+(v.color?'--job-color:'+v.color+';':'')+'--origin-x:'+(pos.x-pos.options[i][0])+'px;--origin-y:'+(pos.y-pos.options[i][1])+'px" data-go="'+v.key+'" aria-label="'+h(v.label+" "+v.price)+'" title="'+h(v.label+" "+v.price)+'" '+(v.disabled?'disabled':'')+'>'+
+ (v.image?'<img src="./td/towers/'+v.image+'.webp" alt="">':'')+(v.icon?'<i aria-hidden="true">'+v.icon+'</i>':'')+'<b>'+h(v.price)+'</b>'+(v.short?'<span class="job-caption">'+h(v.short)+'</span>':'')+'</button>').join("");
 }
 function shutRadial(restore=false){
  if(!radialOpen){$("radial").hidden=true;return;}
@@ -352,12 +355,12 @@ function update(force=false){
   }
 
  }
- const dk=[s.gold,s.phase,selection,radialOpen,Object.entries(s.towers).map(([i,t])=>i+t.type+t.lv).join()].join("|");
+ const dk=[s.gold,s.phase,selection,radialOpen,Object.entries(s.towers).map(([i,t])=>i+t.type+t.lv+(t.job??"")).join()].join("|");
  if(!force&&dk===dockKey)return;dockKey=dk;
  [...$("pads").children].forEach((n,i)=>{
-  const t=s.towers[i],k=t&&R.towers[t.type];n.dataset.active=radialOpen&&i===selection;n.dataset.built=!!t;
-  n.setAttribute("aria-label",t?k.name+" "+t.lv+"레벨, 방어 지점 "+(i+1):"빈 방어 지점 "+(i+1));
-  if(t)n.style.setProperty("--tile",k.color);n.innerHTML=t?'<em>Lv.'+t.lv+'</em>':"+";
+  const t=s.towers[i],k=t&&R.towers[t.type],j=R.job(t);n.dataset.active=radialOpen&&i===selection;n.dataset.built=!!t;
+  n.setAttribute("aria-label",t?(j?.name??k.name)+" "+t.lv+"레벨, 방어 지점 "+(i+1):"빈 방어 지점 "+(i+1));
+  if(t)n.style.setProperty("--tile",j?.color??k.color);n.innerHTML=t?'<em>'+(j?h(j.mark)+' ': '')+'Lv.'+t.lv+'</em>':"+";
  });
  if(radialOpen)renderRadial();
 }
@@ -467,9 +470,9 @@ function bestiary(tab="monsters",preset=null){
  const entries=full?Object.keys(R.foes):R.stageFoes(m);
  const stepLabels={walk:"걷기",march:"무거운 걸음",crawl:"기어오기",run:"달리기",hop:"뜀박질",fly:"비행",hover:"부유"};
  const wavesFor=k=>m.beats.map((groups,i)=>groups.some(g=>g.type===k)?i+1:null).filter(Boolean);
- const rank=v=>Math.round((v??0)*100)+"%";
- const list=towers?Object.entries(R.towers).map(([id,t])=>'<article class="codex-foe codex-render"><img src="./td/towers/'+id+'.webp" alt="'+h(t.name)+' 렌더링"><div><b>'+h(t.name)+'</b> <span class="attack-tag">'+h(t.label)+'</span><p>건설 '+t.cost+'G · '+(id==="poison"?"초당 "+t.damage+" 피해 · 이동 약 18% 감소":"기본 공격력 "+t.damage+" · 사거리 "+t.range)+'<br>'+h(t.desc)+'</p>'+(id==='guard'?'<p class="knight-stats">'+[1,2,3].map(lv=>{const k=R.knightStats(lv);return 'Lv.'+lv+' 체력 '+k.hp+' / 공격력 '+k.attack+' / 방어력 '+k.defense;}).join('<br>')+'</p>':'')+'<p>'+h(t.concept)+'</p></div></article>').join(""):
- entries.map(k=>{const f=R.foes[k],waves=full?[]:wavesFor(k);return'<article class="codex-foe codex-render"><button class="codex-portrait" type="button" data-go="foe:'+h(k)+'" aria-label="'+h(f.name)+' 그림 크게 보기"><img src="./td/battle/'+h(f.sprite??k)+'.webp" alt=""></button><div><b>'+h(f.name)+'</b> <span class="attack-tag">'+(f.boss?"최종 보스":f.mini?"중간보스":"일반")+(full?"":waves.length?" · Wave "+waves.join("·"):" · 분열로 출현")+'</span><p>기본 체력 '+f.hp+' · '+h(stepLabels[f.gait])+ ' '+f.speed+' · 기사 상대 공격력 '+f.attack+'<br>통과 시 하트 −'+R.leakDamage(f)+' · 물리 방어 '+rank(f.armor)+' · 마법 저항 '+rank(f.resist)+' · 독 저항 '+rank(f.poison)+'</p><p>'+h(f.tip)+'</p></div></article>';}).join("");
+ const rank=v=>Math.round((v??0)*100)+"%";const portrait=(k,f)=>f.asset??((f.sprite??k)+".webp");
+ const list=towers?Object.entries(R.towers).map(([id,t])=>'<article class="codex-foe codex-render"><img src="./td/towers/'+id+'.webp" alt="'+h(t.name)+' 렌더링"><div><b>'+h(t.name)+'</b> <span class="attack-tag">'+h(t.label)+'</span><p>건설 '+t.cost+'G · '+(id==="poison"?"초당 "+t.damage+" 피해 · 이동 약 18% 감소":"기본 공격력 "+t.damage+" · 사거리 "+t.range)+'<br>'+h(t.desc)+'</p>'+(id==='guard'?'<p class="knight-stats">'+[1,2,3].map(lv=>{const k=R.knightStats(lv);return 'Lv.'+lv+' 체력 '+k.hp+' / 공격력 '+k.attack+' / 방어력 '+k.defense;}).join('<br>')+'</p>':'')+'<p>'+h(t.concept)+'</p><div class="job-list"><small>Lv.3 특수 전직 · '+R.JOB_COST+'G · 하나 선택</small>'+R.branches[id].map(j=>'<p><b style="color:'+j.color+'">'+h(j.mark+' '+j.name)+'</b> '+h(j.desc)+'</p>').join("")+'</div></div></article>' ).join(""):
+ entries.map(k=>{const f=R.foes[k],stats=full?f:R.foeStats(k,m),waves=full?[]:wavesFor(k);return'<article class="codex-foe codex-render"><button class="codex-portrait" type="button" data-go="foe:'+h(k)+'" aria-label="'+h(f.name)+' 그림 크게 보기"><img src="./td/battle/'+h(portrait(k,f))+'" alt=""></button><div><b>'+h(f.name)+'</b> <span class="attack-tag">'+(f.boss?"최종 보스":f.mini?"중간보스":"일반")+(full?"":waves.length?" · Wave "+waves.join("·"):" · 분열로 출현")+'</span><p>기본 체력 '+f.hp+' · '+h(stepLabels[f.gait])+ ' '+f.speed+' · 기사 상대 공격력 '+stats.attack+'<br>통과 시 하트 −'+R.leakDamage(f)+' · 물리 방어 '+rank(stats.armor)+' · 마법 저항 '+rank(stats.resist)+' · 독 저항 '+rank(f.poison)+'</p><p>'+h(f.tip)+'</p></div></article>';}).join("");
  const scope=full?"지도 · 전체 도감":m.tag;
  const tabs=full?"":'<div class="review-tabs">'+button("타워 도감","bestiary:towers",towers?"solid":"ghost")+button("이번 스테이지 몬스터","bestiary:monsters",towers?"ghost":"solid")+'</div>';
  const back=codexScope.from==="stage"?button("전투 준비로","codex-back","solid"):full?button("지도 메뉴로","codex-back","solid"):button("닫기","close","solid");
@@ -477,7 +480,7 @@ function bestiary(tab="monsters",preset=null){
  show(scope,'<h2>'+(full?"전체 몬스터 도감":towers?"타워 도감":"몬스터 도감")+'</h2>'+tip+tabs+list+back,"codex");
 }
 function help(fromHub=false){
- show("방어 교범",'<h2>길목이 전부야</h2><p>① 준비 15초 동안 타워와 문제를 준비해. 웨이브 1·2의 끝에는 중간보스, 웨이브 3의 끝에는 지역 보스가 나와.<br>② 소흡 같은 문제를 한 판에서 처음 맞히면 +50G, 틀리면 보유금에서 최대 −25G. 문제를 읽거나 해설을 펼치는 동안에도 적은 계속 움직여.<br>③ 이미 지은 타워를 눌러 Lv.3까지 강화. 위험할 때는 연동 밀기로 적을 잠시 뒤로 보내.</p><p>문제를 풀거나 넘기면 다음 문제로 바로 바뀌어. 같은 웨이브에서는 같은 주제만 나오고, 다 풀면 순서를 바꿔 반복해. 웨이브는 최소 60초이고, 사이 휴식은 10초야. 2×에서도 웨이브 시간은 같아.</p><p><strong>상성:</strong> 결석 골렘은 물리 방어, 문맥 그림자는 마법 저항이 있어. 점막 수비대는 기사를 보내 일반 적을 멈춰 세워. 보스는 멈추지 않고 조금 느려져.</p><p><strong>궁극기:</strong> 전투 문제 10연속 정답으로 한 번 충전. 충전 전 오답·건너뛰기는 연속 기록을 끊지만, 충전한 뒤에는 쓸 때까지 보관돼. 대격류는 전장에 들어온 적에게 큰 피해, 방패 제거, 감속을 줘. 오답 노트는 충전에 포함되지 않아. 타워와 괴물은 공부를 위한 비유야.</p>'+
+ show("방어 교범",'<h2>길목이 전부야</h2><p>① 준비 15초 동안 타워와 문제를 준비해. 웨이브 1·2의 끝에는 중간보스, 웨이브 3의 끝에는 지역 보스가 나와.<br>② 소흡 같은 문제를 한 판에서 처음 맞히면 +'+R.REWARD+'G, 틀리면 보유금에서 최대 −'+R.PENALTY+'G. 문제를 읽거나 해설을 펼치는 동안에도 적은 계속 움직여.<br>③ 이미 지은 타워를 눌러 Lv.3까지 강화하면 두 특수 전직 중 하나를 고를 수 있어. 위험할 때는 연동 밀기로 적을 잠시 뒤로 보내.</p><p>문제를 풀거나 넘기면 다음 문제로 바로 바뀌어. 같은 웨이브에서는 같은 주제만 나오고, 다 풀면 순서를 바꿔 반복해. 웨이브는 최소 60초이고, 사이 휴식은 10초야. 2×에서도 웨이브 시간은 같아.</p><p><strong>상성:</strong> 결석 골렘은 물리 방어, 문맥 그림자는 마법 저항이 있어. 점막 수비대는 기사를 보내 일반 적을 멈춰 세워. 보스는 멈추지 않고 조금 느려져.</p><p><strong>궁극기:</strong> 전투 문제 10연속 정답으로 한 번 충전. 충전 전 오답·건너뛰기는 연속 기록을 끊지만, 충전한 뒤에는 쓸 때까지 보관돼. 대격류는 전장에 들어온 적에게 큰 피해, 방패 제거, 감속을 줘. 오답 노트는 충전에 포함되지 않아. 타워와 괴물은 공부를 위한 비유야.</p>'+
  Object.values(R.towers).map(t=>'<details><summary>'+h(t.name)+'</summary><p>'+h(t.concept)+'</p></details>').join("")+
  (fromHub?button("자료실로","hub:materials","solid"):button("닫기","close","solid")),"info");
 }
@@ -527,7 +530,7 @@ function action(id){
  if(k==="world-codex"&&mode==="hub"&&mapOpen)return bestiary("monsters",{id:0,from:"hub",full:true});
  if(k==="codex-back"&&mode==="codex")return codexScope?.from==="stage"?openStage(codexScope.id):hub("materials");
  if(k==="foe"&&mode==="codex"&&Object.hasOwn(R.foes,x)){
-  const f=R.foes[x];return show("몬스터 도감",'<h2>'+h(f.name)+'</h2><figure class="foe-portrait"><img alt="'+h(f.name)+' 그림" src="./td/battle/'+h(f.sprite??x)+'.webp"></figure><p>'+h(f.tip)+'</p>'+button("몬스터 목록","bestiary:monsters","solid"),"codex");
+  const f=R.foes[x];return show("몬스터 도감",'<h2>'+h(f.name)+'</h2><figure class="foe-portrait"><img alt="'+h(f.name)+' 그림" src="./td/battle/'+h(f.asset??((f.sprite??x)+'.webp'))+'"></figure><p>'+h(f.tip)+'</p>'+button("몬스터 목록","bestiary:monsters","solid"),"codex");
  }
  if(k==="fullscreen")return fullscreen();
  if(k==="combat-menu")return combatMenu();
@@ -559,6 +562,7 @@ function action(id){
  if(k==="items-toggle")return setItems(!itemsOpen);
  if(k==="item"){if(R.useItem(s,x,event)){save();update(true);setItems(false);}return;}
  if((k==="build"||k==="upgrade")&&radialOpen){if(R.buy(s,selection,x)){sound(k);const [x,y]=R.maps[s.map].pads[selection];fx.push({kind:"build",x,y,born:clock,ttl:.65});toast(k==="upgrade"?"타워 강화 완료":"방어탑 배치 완료");shutRadial(true);save();update(true);}return;}
+ if(k==="job"&&radialOpen){if(R.specialize(s,selection,x)){const t=s.towers[selection],[a,b]=R.maps[s.map].pads[selection];sound("upgrade");fx.push({kind:"build",x:a,y:b,born:clock,ttl:.85});toast(R.job(t).name+" 전직 완료");shutRadial(true);save();update(true);}return;}
  if(k==="sell"&&radialOpen){if(R.sell(s,selection)){toast("타워 철거");shutRadial(true);save();update(true);}return;}
  if(k==="wave"){if(["won","lost"].includes(s.phase))return result();if(s.rest<=0&&R.start(s)){sound("wave");toast("웨이브 "+s.wave+" 출격 · "+(topicByGroup.get(group())??"시험 복습"));save();update(true);}return;}
  if(k==="ultimate"){if(R.ultimate(s,event)){toast("십이지장 대격류!");save();update(true);}return;}
@@ -594,10 +598,10 @@ function render(){
  staticMap??=ART.map(R.maps[s.map],R.maps[s.map].chapter);c.drawImage(staticMap,0,0,canvas.width,canvas.height);
  const m=R.maps[s.map],[sx,sy]=m.pads[selection],sel=s.towers[selection];
  c.save();c.scale(canvas.width/600,canvas.height/440);
- ART.water(c,m,clock);ART.poisonGround(c,R.poisonGround(m,s.towers),clock);if(radialOpen&&sel&&sel.type!=="poison")ART.range(c,sx,sy,R.towers[sel.type].range+12*(sel.lv-1));
+ ART.water(c,m,clock);ART.poisonGround(c,R.poisonGround(m,s.towers),clock);if(radialOpen&&sel&&sel.type!=="poison")ART.range(c,sx,sy,R.towerRange(sel));
  ART.gateDraw(c,m.paths[0].at(-1)[1],m.chapter,s.life,clock,Math.max(0,1-(clock-impactAt)/.37),reduced);
- const actors=[...Object.values(s.towers).map(t=>({y:m.pads[t.i][1],t})),...s.enemies.filter(e=>!e.leak&&e.hp>0).map(e=>({y:e.y,e})),...Object.values(s.towers).flatMap(t=>(t.guards??[]).map(g=>({y:g.y,g,lv:t.lv})))];
- actors.sort((a,b)=>a.y-b.y);for(const a of actors)if(a.t){const t=a.t,[x,y]=m.pads[t.i];ART.tower(c,t,x,y,clock,fx.find(f=>f.kind==="shot"&&f.x===x&&f.y===y),R.towers[t.type]);}else if(a.g)ART.knight(c,a.g,a.lv,clock);else ART.enemy(c,a.e,R.foes[a.e.type],clock,s.map);
+ const actors=[...Object.values(s.towers).map(t=>({y:m.pads[t.i][1],t})),...s.enemies.filter(e=>!e.leak&&e.hp>0).map(e=>({y:e.y,e})),...Object.values(s.towers).flatMap(t=>(t.guards??[]).map(g=>({y:g.y,g,lv:t.lv,stats:R.knightStats(t.lv,t.job)})))];
+ actors.sort((a,b)=>a.y-b.y);for(const a of actors)if(a.t){const t=a.t,[x,y]=m.pads[t.i];const j=R.job(t),base=R.towers[t.type];ART.tower(c,t,x,y,clock,fx.find(f=>f.kind==="shot"&&f.x===x&&f.y===y),j?{...base,color:j.color}:base);if(j){c.save();c.fillStyle=j.color;c.strokeStyle="#2a211f";c.lineWidth=2;c.beginPath();c.arc(x+10,y-29,7,0,Math.PI*2);c.fill();c.stroke();c.fillStyle="#211b22";c.font="bold 10px sans-serif";c.textAlign="center";c.fillText(j.mark,x+10,y-25);c.restore();}}else if(a.g)ART.knight(c,a.g,a.lv,clock,a.stats.hp);else ART.enemy(c,a.e,R.foes[a.e.type],clock,s.map);
  fx=fx.filter(f=>clock-f.born<f.ttl);for(const f of fx)ART.effect(c,f,(clock-f.born)/f.ttl,R.foes[f.type]?.c);
  c.restore();
 }
