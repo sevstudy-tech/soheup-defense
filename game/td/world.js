@@ -88,13 +88,14 @@ const maps=regions.flatMap((region,chapter)=>region.names.map((name,i)=>{
  if(i>=2)sets[2][4]=latest;
  const guests=guestFoes[chapter].filter(x=>x[0]===i);
  for(const [,key,w,k] of guests)if(k>=0)sets[w][k]=key;
+ const regionBoss=chapter===4&&i===9?"fallenDongjae":bosses[chapter];
  const beats=sets.map((types,w)=>{
   const n=[1,4,2,3,4,5];if(i>=4)n[4]++;if(chapter>=3)n[5]++;if(w===2&&i>=7)n[3]++;if(chapter===4&&i>=6)n[2]++;
   const at=[1,7.75,16.1,24.3,33.4,42.6], accent=i%4;
   const nudge=(k)=>k===0?0:(accent-1.5)*[0,.6,.85,1.14,.54,.65][k];
   const groups=types.map((type,k)=>({type,count:n[k],at:at[k]+nudge(k),gap:k===0?0:(k===1?1.02:.83)+(k===2?.42:0)-Math.min(.22,chapter*.035+i*.012),lane:(Math.floor(k/2)+w+Math.floor(i/2))%paths.length,split:paths.length>1&&k>=2&&(accent===2||k===4&&w>0)}));
   const campusBoss=chapter===0&&i===0?(w===1?"numberThree":w===2?"anatomyCat":null):null;
-  groups.push({type:campusBoss??(w===2?bosses[chapter]:(guests.find(g=>g[2]===w&&g[3]===-1)?.[1]??cap[(t+w)%3])),count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
+  groups.push({type:campusBoss??(w===2?regionBoss:(guests.find(g=>g[2]===w&&g[3]===-1)?.[1]??cap[(t+w)%3])),count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
   return groups;
  });
  const waves=beats.map(v=>v.map(o=>o.type+":"+o.count).join(" "));
@@ -106,7 +107,7 @@ const maps=regions.flatMap((region,chapter)=>region.names.map((name,i)=>{
   ["신전 계단에 물리와 마법을 섞어","회복하는 적은 한 구간에서 집중 공격해","여러 저항을 가진 적에는 한 종류만 쓰지 마","세 입구가 만나는 안쪽 회랑을 지켜"]
  ][chapter][i%4];
 
- return {id,name,tag:`${chapter+1}-${i+1} / ${region.name}`,desc:paths.length+"개 침공로 · "+region.sub,chapter,tone:region.tone,level:i+1,paths,pads:pads(paths,id),waves,beats,tactics,profile:hasElite?profile:"starter",tacticNote:hasElite?note:"",quizGroups:[0,1,2].map(w=>region.bank[(i*2+w)%region.bank.length]),difficulty:Math.round((1.04+chapter*.287+i*.027)*100)/100,speed:1+chapter*.010+i*.001,seed:id};
+ return {id,name,tag:`${chapter+1}-${i+1} / ${region.name}`,desc:paths.length+"개 침공로 · "+region.sub,chapter,tone:region.tone,level:i+1,paths,pads:pads(paths,id),waves,beats,tactics,profile:hasElite?profile:"starter",tacticNote:regionBoss==="fallenDongjae"?"타락 동재의 방패를 마법탑으로 깎고, 방어 자세가 바뀔 때마다 물리와 마법 화력을 맞물리게 배치해.":hasElite?note:"",quizGroups:[0,1,2].map(w=>region.bank[(i*2+w)%region.bank.length]),difficulty:Math.round((1.04+chapter*.287+i*.027)*100)/100,speed:1+chapter*.010+i*.001,seed:id};
 }));
 const out={maps,regions};
 if(typeof module!=="undefined") module.exports=out;else root.TDWorld=out;

@@ -332,6 +332,7 @@ function enemy(c,e,f,time,map){
  if(e.acid>0)ellipse(c,x,y-sz*.60,sz+4,sz*1.13,"#ffb16b36","#ffe5a888",1.45);
  c.save();if(e.flash>0)c.filter="brightness(1.29)";
  if(f.boss||f.mini)glow(c,x,y-sz*.9,sz*1.3,f.stance?(Math.floor((e.age??0)/6)%2?"#9bb8ffb0":"#ffd171b0"):f.c+"70");
+ if(e.rage)glow(c,x,y-22,42+Math.sin(time*8)*4,"#ec6bff91");
  if(e.onPoison)ellipse(c,x,y,sz+3,5,"#84bf43aa");
  if(e.boost||e.haste>0)glow(c,x-6,y,sz*1.2,"#ffb962a0");
  c.translate(x+gait.x,y+4+gait.y);c.rotate(gait.rotate);c.scale(gait.sx,gait.sy);

@@ -545,6 +545,7 @@ function event(kind,o){
  if(kind==="lost"){save();defeatAt=clock+.95;return;}
  if(kind==="leak"){impactAt=clock;const n=$("gateHit");n.textContent="";n.classList.remove("impact");void n.offsetWidth;n.classList.add("impact");toast("쿠궁! 하트 −"+o.damage);if(clock-hitSoundAt>.14){sound("impact");hitSoundAt=clock;}save();}
  if(kind==="ultimate")sound("ultimate");
+ if(kind==="bossRage"){sound("impact");toast("타락 동재 · 폭주! 방패 재생");fx.push({kind:"ring",...o,born:clock,ttl:1.05});}
  if(kind==="arrival")toast((R.foes[o.type].boss?"최종 보스 · ":"중간보스 · ")+R.foes[o.type].name);
  if(kind==="item")o.gateY=R.maps[s.map].paths[0].at(-1)[1];
  if(kind==="loot")toast("중간보스 격파 · "+R.items[o.item].name+" 획득");

@@ -72,6 +72,7 @@ const foes={
  campboss:{name:"해부학 대강당의 원로 교수",hp:189,speed:28,armor:.61,boss:true,c:"#ffd087",sprite:"professor",leak:2,tip:"보스 · 강한 물리 방어. 마법으로 공략."},
  snowboss:{name:"세브란스 백야의 회진대장",hp:213,speed:30,resist:.66,swift:.5,boss:true,c:"#97ecff",sprite:"orderly",leak:2,tip:"보스 · 마법 저항과 감속 저항. 물리로 집중 공격."},
  hellboss:{name:"용암 군주 · 담췌의 거룡",hp:241,speed:32,acid:49,dash:true,boss:true,c:"#ff7944",sprite:"boss",leak:2,tip:"보스 · 산성 방패, 주기적 가속. 중탄산으로 방패를 깰 수 있다."},
+ fallenDongjae:{name:"타락 동재",hp:460,speed:29,armor:.31,resist:.29,attack:37,acid:42,poison:.36,swift:.26,stance:true,boss:true,gait:"march",c:"#f0a6ff",asset:"fallen-dongjae.svg",tip:"캠페인 최종 보스. 산성 방패를 두르고 6초마다 물리·마법 방어를 바꿔. 체력 절반에 방패를 한 번 다시 두르고 공격력과 방해 파동이 강해져. 마법탑으로 방패를 깎고 기사와 물리 타워를 함께 써."},
  divineboss:{name:"아리스토텔레스 · 논증의 심판자",hp:269,speed:35,armor:.21,resist:.24,regen:4.3,swift:.45,stance:true,boss:true,c:"#ffe9a6",sprite:"aristotle",leak:2,tip:"신전 보스. 6초마다 물리와 마법 방어 자세를 번갈아 바꿔. 한 종류의 공격만 고집하지 마."}
 };
 const regionalFoes={
@@ -288,6 +289,10 @@ function tick(s,dt,emit=()=>{},wall=dt){
   e.onPoison=venom.dps>0;
   if(e.onPoison)e.hp-=venom.dps*dt;
   if(e.hp<=0)continue;
+  if(e.type==="fallenDongjae"&&!e.rage&&e.hp<=e.max*.5){
+   e.rage=true;e.acid=Math.max(e.acid,55);e.attack=Math.round(foeStats(e.type,m).attack*1.32);e.nextPulse=e.age+1.8;
+   emit("bossRage",{x:e.x,y:e.y,r:108,c:f.c,style:"disrupt"});
+  }
   if(f.regen)e.hp=Math.min(e.max,e.hp+f.regen*dt);
   e.boost=!!f.dash&&e.age%4.2>3.42;
   if(!blocked.has(e.uid))e.p+=f.speed*(m.speed??1)*dt*(e.slow?(.46+(f.swift??0)*.42):1)*(e.boost?1.65:1)*(e.haste>0?1.27:1)*(1-venom.slow*(1-resist));
@@ -298,10 +303,11 @@ function tick(s,dt,emit=()=>{},wall=dt){
    for(const ally of s.enemies)if(ally!==e&&!ally.leak&&ally.hp>0&&Math.hypot(ally.x-e.x,ally.y-e.y)<105){ally.haste=Math.max(ally.haste??0,2.6);allies++;}
    if(allies)emit("ring",{x:e.x,y:e.y,r:105,c:f.c,style:"tempo"});
   }
-  if(f.disrupt&&e.age>=(e.nextPulse??4.2)&&e.x>=0&&e.x<=600){
-   e.nextPulse=e.age+5.4;let hit=0;
-   for(const t of Object.values(s.towers)){const [tx,ty]=m.pads[t.i];if(t.type!=="guard"&&Math.hypot(e.x-tx,e.y-ty)<87){t.cd=Math.max(t.cd,f.disrupt);hit++;}}
-   if(hit)emit("ring",{x:e.x,y:e.y,r:87,c:f.c,style:"disrupt"});
+  const pulse=e.rage?.99:f.disrupt,radius=e.rage?108:87;
+  if(pulse&&e.age>=(e.nextPulse??4.2)&&e.x>=0&&e.x<=600){
+   e.nextPulse=e.age+(e.rage?4.6:5.4);let hit=0;
+   for(const t of Object.values(s.towers)){const [tx,ty]=m.pads[t.i];if(t.type!=="guard"&&Math.hypot(e.x-tx,e.y-ty)<radius){t.cd=Math.max(t.cd,pulse);hit++;}}
+   if(hit||e.rage)emit("ring",{x:e.x,y:e.y,r:radius,c:f.c,style:"disrupt"});
   }
   if(e.p>=route.size){e.leak=true;const old=s.life;s.life=Math.max(0,s.life-leakDamage(f));if(old>s.life)emit("leak",{x:556,y:e.y,type:e.type,damage:old-s.life,life:s.life});}
  }
