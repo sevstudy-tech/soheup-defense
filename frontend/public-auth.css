@@ -1,0 +1,7 @@
+#publicGate{min-height:100svh;display:grid;place-items:center;background:linear-gradient(120deg,#263f30c7,#1b2c22a8),url("./world/title.webp") center/cover no-repeat;padding:15px;color:#fff1ce}
+.public-sign-card{width:min(100%,460px);padding:clamp(18px,5vw,32px);text-align:center;border:2px solid #d4af74;border-radius:14px;background:#283c30ee;box-shadow:0 12px 45px #111d18bd}
+.public-sign-card h1{font-size:clamp(1.8rem,9vw,3.05rem);text-shadow:0 2px #213026;color:#ffe3a5}
+.public-sign-card p{line-height:1.55;margin:14px auto;max-width:32ch}
+#publicGoogle{display:grid;justify-content:center;min-height:45px}
+#publicNickForm{display:grid;gap:6px}
+#publicNickForm input{min-height:45px;border:1px solid #bda575;border-radius:7px;background:#fff4d8;color:#2e4839;font:inherit;padding:5px 9px}

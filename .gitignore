@@ -1,0 +1,4 @@
+pages/
+backend/.wrangler/
+backend/wrangler.toml
+.env

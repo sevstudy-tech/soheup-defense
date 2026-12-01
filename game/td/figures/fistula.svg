@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 185" role="img" aria-label="항문 주위 두 병변 모식도">
+<defs><marker id="arr" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path fill="#fff1cd" d="M0 0L8 4L0 8Z"/></marker></defs>
+<rect width="520" height="185" rx="12" fill="#282a2b"/>
+<path d="M74 43H447M74 153H447" stroke="#847266" stroke-width="2" stroke-dasharray="4 5"/>
+<path d="M236 31C237 61 226 84 230 141Q260 159 291 141C294 86 282 63 283 31Z" fill="#755052" stroke="#c88783" stroke-width="4"/>
+<path d="M255 34Q249 110 251 146M267 34Q274 110 272 145" stroke="#dfa7a0" stroke-width="3" fill="none"/>
+<path d="M235 101C200 103 183 120 162 137S141 146 130 153" fill="none" stroke="#34283a" stroke-width="13"/>
+<path d="M235 101C200 103 183 120 162 137S141 146 130 153" fill="none" stroke="#f1ae71" stroke-width="5"/>
+<ellipse cx="369" cy="115" rx="33" ry="20" fill="#746641" stroke="#ebc675" stroke-width="4"/>
+<path d="M116 83L183 118M421 84L387 101" stroke="#fff1cd" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+<g font-family="sans-serif" font-size="20" fill="#fff1cd" font-weight="bold"><text x="92" y="85">A</text><text x="427" y="87">B</text></g>
+</svg>
