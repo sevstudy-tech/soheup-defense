@@ -93,7 +93,8 @@ const maps=regions.flatMap((region,chapter)=>region.names.map((name,i)=>{
   const at=[1,7.75,16.1,24.3,33.4,42.6], accent=i%4;
   const nudge=(k)=>k===0?0:(accent-1.5)*[0,.6,.85,1.14,.54,.65][k];
   const groups=types.map((type,k)=>({type,count:n[k],at:at[k]+nudge(k),gap:k===0?0:(k===1?1.02:.83)+(k===2?.42:0)-Math.min(.22,chapter*.035+i*.012),lane:(Math.floor(k/2)+w+Math.floor(i/2))%paths.length,split:paths.length>1&&k>=2&&(accent===2||k===4&&w>0)}));
-  groups.push({type:w===2?bosses[chapter]:(guests.find(g=>g[2]===w&&g[3]===-1)?.[1]??cap[(t+w)%3]),count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
+  const campusBoss=chapter===0&&i===0?(w===1?"numberThree":w===2?"anatomyCat":null):null;
+  groups.push({type:campusBoss??(w===2?bosses[chapter]:(guests.find(g=>g[2]===w&&g[3]===-1)?.[1]??cap[(t+w)%3])),count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
   return groups;
  });
  const waves=beats.map(v=>v.map(o=>o.type+":"+o.count).join(" "));

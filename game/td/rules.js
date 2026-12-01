@@ -67,6 +67,8 @@ const foes={
  sterile:{name:"무균실 봉합 유령",hp:52,speed:57,armor:.24,dash:true,c:"#a5ebe0",sprite:"suture",tip:"가끔 전진 속도가 빨라져. 감속과 범위 공격으로 막아."},
  orwarden:{name:"수술등 파수꾼",hp:119,speed:37,resist:.43,mini:true,c:"#a4edd7",sprite:"suture",tip:"중간보스 · 마법 저항 43%, 물리 타워로 보완."},
  orboss:{name:"무균실 수문장 · 봉합 거상",hp:229,speed:32,armor:.46,resist:.23,regen:2.8,boss:true,c:"#c4ffe0",sprite:"suture",leak:2,tip:"보스 · 물리 방어와 체력 회복. 마법과 범위 공격을 섞어."},
+ numberThree:{name:"3번 노숭이",hp:96,speed:35,armor:.14,resist:.36,attack:15,mini:true,dash:true,gait:"run",c:"#ffd34e",asset:"number-three.svg",tip:"Wave 2 중간보스. 3번 깃발을 흔들며 잠깐씩 돌진해. 마법보다는 화살과 대포가 효과적이야. 통과하면 하트 2개를 잃어."},
+ anatomyCat:{name:"해부냥이",hp:187,speed:28,armor:.52,resist:.06,attack:23,boss:true,gait:"march",c:"#ffd49c",asset:"anatomy-cat.svg",tip:"Wave 3 최종 보스. 대리석 로브가 화살을 잘 막아. 굽이에 마법 타워를 배치해. 통과하면 하트 3개를 잃어."},
  campboss:{name:"해부학 대강당의 원로 교수",hp:189,speed:28,armor:.61,boss:true,c:"#ffd087",sprite:"professor",leak:2,tip:"보스 · 강한 물리 방어. 마법으로 공략."},
  snowboss:{name:"세브란스 백야의 회진대장",hp:213,speed:30,resist:.66,swift:.5,boss:true,c:"#97ecff",sprite:"orderly",leak:2,tip:"보스 · 마법 저항과 감속 저항. 물리로 집중 공격."},
  hellboss:{name:"용암 군주 · 담췌의 거룡",hp:241,speed:32,acid:49,dash:true,boss:true,c:"#ff7944",sprite:"boss",leak:2,tip:"보스 · 산성 방패, 주기적 가속. 중탄산으로 방패를 깰 수 있다."},
