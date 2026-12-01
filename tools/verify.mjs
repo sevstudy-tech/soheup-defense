@@ -21,7 +21,8 @@ assert.equal(await verifyGoogle(t,"different",fetcher),null);
 assert.equal(await verifyGoogle(await mint("123456789",{exp:stamp-12}),client,fetcher),null);
 assert.equal(await verifyGoogle(await mint("123456789",{iss:"https://fake.test"}),client,fetcher),null);
 const db=new DatabaseSync(":memory:");db.exec(fs.readFileSync(new URL("../backend/migrations/0001_profiles.sql",import.meta.url),"utf8"));
-const app=worker((token,client)=>verifyGoogle(token,client,fetcher));const env={GOOGLE_CLIENT_ID:client,PUBLIC_ORIGIN:origin,DB:{prepare(sql){const s=db.prepare(sql);const f=args=>({run:async()=>s.run(...args),all:async()=>({results:s.all(...args)}),first:async()=>s.get(...args)});return {...f([]),bind:(...args)=>f(args)};}}};
+db.exec(fs.readFileSync(new URL("../backend/migrations/0002_rank_policy.sql",import.meta.url),"utf8"));
+const app=worker((token,client)=>verifyGoogle(token,client,fetcher));const env={GOOGLE_CLIENT_ID:client,PUBLIC_ORIGIN:origin,DB:{prepare(sql){const s=db.prepare(sql);const f=args=>({run:async()=>s.run(...args),all:async()=>({results:s.all(...args)}),first:async()=>s.get(...args)});return {...f([]),bind:(...args)=>f(args)};},async batch(commands){db.exec("BEGIN");try{const res=[];for(const c of commands)res.push(await c.run());db.exec("COMMIT");return res;}catch(e){db.exec("ROLLBACK");throw e;}}}};
 async function call(route,method="GET",token=t,data,site=origin){
  return app.fetch(new Request("https://backend.test/api/"+route,{method,headers:{Origin:site,...(token?{Authorization:"Bearer "+token}:{}),...(data?{"Content-Type":"application/json"}:{})},body:data?JSON.stringify(data):undefined}),env);
 }
@@ -37,5 +38,12 @@ await call("account","POST",v,{nickname:"테스트 2"});
 const stars=Array.from({length:50},(_,i)=>i<5?2:0);
 await call("leaderboard","POST",t,{nickname:"위조 별명",stars});
 assert.deepEqual((await (await call("leaderboard","GET",v)).json()).players,[{nickname:"테스트 1",stage:5,stars:10}]);
+assert.equal((await (await call("leaderboard","GET",v)).json()).me,null);
+const firstAuto=await (await call("account","POST",v,{nickname:"테스트 2",autoRank:true})).json();
+assert.equal(firstAuto.autoRank,true);
+await call("leaderboard","PATCH",v,{stars});
+assert.equal((await (await call("leaderboard","GET",v)).json()).me.stage,5);
+await call("leaderboard","DELETE",v);
+await call("leaderboard","PATCH",v,{stars});
 assert.equal((await (await call("leaderboard","GET",v)).json()).me,null);
 console.log("PASS: JWT claims and signature, permitted origin, first nickname, uniqueness, private IDs, ranked alias from account");

@@ -23,9 +23,9 @@
  function play(){
   if(!player?.nickname)return;
   googleBox.hidden=true;form.hidden=true;
-  window.TDPublic={playerKey:player.playerKey,nickname:player.nickname,allowDaily:cfg.dailyEnabled===true,request};
+  window.TDPublic={playerKey:player.playerKey,nickname:player.nickname,rankEnabled:player.autoRank===true,allowDaily:cfg.dailyEnabled===true,request};
   if(!loaded){
-   const game=document.createElement("script");game.src="./td/game.js?v=course-bank-960";game.async=false;
+   const game=document.createElement("script");game.src="./td/game.js?v=dmh-rank2";game.async=false;
    game.onload=()=>{box.hidden=true;main.hidden=false;loaded=true;};
    game.onerror=()=>p.textContent="게임을 불러오지 못했어. 새로고침해 줘.";
    document.head.append(game);
@@ -45,7 +45,7 @@
  }
  form.addEventListener("submit",async e=>{
   e.preventDefault();const button=form.querySelector("button");button.disabled=true;
-  try{player=await request("/api/account","POST",{nickname:nick.value});play();}
+  try{player=await request("/api/account","POST",{nickname:nick.value,autoRank:true});play();}
   catch(er){p.textContent=er.message==="nickname-taken"?"이미 쓰고 있는 닉네임이야. 다른 이름을 골라 줘.":er.message==="nickname"?"닉네임은 문자·숫자·공백·- _로 2~18자야.":"닉네임을 저장하지 못했어. 다시 시도해 줘.";}
   finally{button.disabled=false;}
  });
