@@ -72,6 +72,7 @@ const foes={
  defconAegis:{name:"데프콘의 비호",hp:224,speed:28,armor:.29,resist:.38,attack:26,acid:32,aegis:true,boss:true,gait:"march",c:"#c4b3ff",asset:"defcon-aegis-photo.webp",tip:"세브란스 지역 최종 보스. 입장할 때 자신을 보호하고, 가까운 일반 몬스터에게 한 번씩 산성 방패를 씌워. 마법탑으로 방패를 부수고 대포로 무리를 처리해."},
  piccolokkung:{name:"피콜로꿍",hp:118,speed:34,armor:.14,resist:.41,attack:18,mini:true,disrupt:.52,gait:"hover",c:"#abed87",asset:"piccolokkung-photo.webp",tip:"가까운 타워에 초록 파동을 보내 다음 공격을 늦춰. 사거리가 겹치도록 넓게 배치해."},
  anatomyCat:{name:"해부냥이",hp:269,speed:28,armor:.49,resist:.20,attack:26,regen:2.2,boss:true,gait:"march",c:"#ffdda3",asset:"anatomy-ascended-photo.webp",tip:"신전 지역 최종 보스. 대리석 법의와 해부서를 지녔어. 물리 방어가 높고 조금씩 회복하니 같은 구간에 마법 화력을 모아."},
+ boracay:{name:"보라카이 괴물",hp:45,speed:43,armor:.13,resist:.13,attack:12,gait:"hover",c:"#77ddd0",asset:"boracay-painted.webp",tip:"눈 덮인 중정에 물결처럼 들어오는 일반 몬스터. 기사로 앞을 막고 뒤에서 화살로 지원해. 통과하면 하트 1개를 잃어."},
  jawJae:{name:"턱재",hp:106,speed:31,armor:.43,resist:.09,attack:17,mini:true,gait:"march",c:"#efbd94",asset:"jaw-jae-photo.webp",tip:"턱 모양의 보호갑으로 화살을 막는 중간보스. 마법과 기사를 함께 배치해."},
  depp:{name:"뎊",hp:104,speed:33,armor:.14,resist:.38,attack:16,mini:true,acid:18,gait:"walk",c:"#acece9",asset:"depp-photo.webp",tip:"청록 보호막으로 처음 들어오는 공격을 막아. 마법탑으로 방패부터 없애면 그 뒤에는 화살이 잘 들어가."},
  aoo:{name:"아오오우",hp:58,speed:53,armor:.13,resist:.17,attack:15,dash:true,gait:"run",c:"#ffab86",asset:"aoo-photo.webp",tip:"수술실에서 무리로 나오는 빠른 일반 적. 잠깐씩 뛰어들어오니 독 장판이나 대포의 범위 공격으로 막아."},
