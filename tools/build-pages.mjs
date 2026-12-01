@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-const out=path.resolve("pages"), input=path.resolve(process.argv[2]??"game"),client=process.env.GOOGLE_CLIENT_ID??"",apiOrigin=process.env.PUBLIC_API_ORIGIN??"";
+const out=path.resolve("pages"), input=path.resolve(process.argv[2]??"game"),client=process.env.GOOGLE_CLIENT_ID||"250634812453-pjkhr5ob74pm069mvr2s2h3763r9q81s.apps.googleusercontent.com",apiOrigin=process.env.PUBLIC_API_ORIGIN||"https://soheup-defense-api.munehj12.chatgpt.site";
 const check=process.env.REQUIRE_PUBLIC_CONFIG==="1";
 const config={googleClientId:client,apiOrigin,dailyEnabled:process.env.ENABLE_DAILY_ANATOMY==="1"};
 if(check&&(!/\.(apps\.googleusercontent\.com)$/.test(client)||!/^https:\/\/[\w.-]+\/?$/.test(apiOrigin)))throw Error("Set GOOGLE_CLIENT_ID and PUBLIC_API_ORIGIN repository variables before Pages publication.");
