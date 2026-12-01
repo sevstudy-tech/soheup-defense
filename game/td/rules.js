@@ -49,10 +49,10 @@ const foes={
  goblin:{name:"신솔도근",hp:29,speed:59,skip:true,c:"#b8ea99",sprite:"goblin",tip:"의대 길목을 정찰하는 고블린 계열의 빠른 적. 한 번 훌쩍 앞쪽으로 뛰어넘어. 첫 건설 터에만 화력을 몰아두지 마."},
  ikik:{name:"익익 · 메아리 결투가",hp:78,speed:43,resist:.35,mini:true,split:true,splitType:"ikikEcho",c:"#f6d692",sprite:"ikik",tip:"병원 중간보스. 쓰러지면 작은 메아리 둘이 남아 계속 전진해. 대포와 감속으로 둘 다 잡아."},
  ikikEcho:{name:"익익의 작은 메아리",hp:13,speed:67,c:"#ebd8a0",sprite:"ikik",shape:"ring",tip:"결투가가 남긴 작고 빠른 잔상. 넓게 때리는 공격에 약해."},
- busseu:{name:"부스스익",hp:56,speed:51,armor:.27,c:"#abd6ea",sprite:"busseu",tip:"부스스한 머리와 둥근 안경의 병원 적. 물리 방어가 있어서 마법을 섞어야 해."},
- monkeyno:{name:"monkey no",hp:39,speed:65,skip:true,dash:true,c:"#ffc374",sprite:"monkeyno",tip:"크게 웃는 표정이 특징인 캠퍼스의 빠른 적. 방향을 꺾으면서 한 번 도약해."},
- tox:{name:"톡식이",hp:53,speed:54,poison:.84,armor:.14,c:"#a7cf82",sprite:"tox",tip:"병원에 등장하는 독 저항형 적. 독 피해를 84% 줄이고 장판 감속에도 잘 버텨. 화살이나 대포로 공격해."},
- pigjae:{name:"돼지동재 · 저돌돌격대",hp:44,speed:48,armor:.22,dash:true,c:"#ffc5a5",sprite:"pigjae",tip:"후드 입은 멧돼지 마스코트. 잠깐씩 돌진하니 길을 막는 기사나 감속 타워가 유용해."},
+ busseu:{name:"부스스익",hp:56,speed:51,armor:.27,c:"#abd6ea",sprite:"busseu",asset:"busseu-photo.webp",tip:"부스스한 머리와 둥근 안경의 병원 적. 물리 방어가 있어서 마법을 섞어야 해."},
+ monkeyno:{name:"monkey no",hp:39,speed:65,skip:true,dash:true,c:"#ffc374",sprite:"monkeyno",asset:"monkeyno-photo.webp",tip:"크게 웃는 표정이 특징인 캠퍼스의 빠른 적. 방향을 꺾으면서 한 번 도약해."},
+ tox:{name:"톡식이",hp:53,speed:54,poison:.84,armor:.14,c:"#a7cf82",sprite:"tox",asset:"tox-photo.webp",tip:"병원에 등장하는 독 저항형 적. 독 피해를 84% 줄이고 장판 감속에도 잘 버텨. 화살이나 대포로 공격해."},
+ pigjae:{name:"돼지동재 · 저돌돌격대",hp:44,speed:48,armor:.22,dash:true,c:"#ffc5a5",sprite:"pigjae",asset:"pigjae-photo.webp",tip:"후드 입은 멧돼지 마스코트. 잠깐씩 돌진하니 길을 막는 기사나 감속 타워가 유용해."},
  chalk:{name:"분필을 든 조교",hp:32,speed:54,armor:.15,c:"#e2dec5",sprite:"professor",tip:"의대의 가상 조교. 적당한 물리 방어가 있어 화살과 마법을 섞어."},
  professor:{name:"분필의 해부학 교수",hp:92,speed:34,resist:.36,mini:true,disrupt:.28,c:"#fff2b4",sprite:"professor",tip:"의대의 가상 교수 중간보스. 분필 안개로 가까운 타워의 다음 공격을 잠깐 늦춰."},
  orderly:{name:"빙설 이송 요원",hp:38,speed:56,resist:.38,dash:true,c:"#b6dfff",sprite:"orderly",tip:"병원에서 빠른 이송 동선으로 돌진해. 감속 후 물리 공격이 유리해."},
@@ -67,12 +67,26 @@ const foes={
  sterile:{name:"무균실 봉합 유령",hp:52,speed:57,armor:.24,dash:true,c:"#a5ebe0",sprite:"suture",tip:"가끔 전진 속도가 빨라져. 감속과 범위 공격으로 막아."},
  orwarden:{name:"수술등 파수꾼",hp:119,speed:37,resist:.43,mini:true,c:"#a4edd7",sprite:"suture",tip:"중간보스 · 마법 저항 43%, 물리 타워로 보완."},
  orboss:{name:"무균실 수문장 · 봉합 거상",hp:229,speed:32,armor:.46,resist:.23,regen:2.8,boss:true,c:"#c4ffe0",sprite:"suture",leak:2,tip:"보스 · 물리 방어와 체력 회복. 마법과 범위 공격을 섞어."},
- numberThree:{name:"3번 노숭이",hp:96,speed:35,armor:.14,resist:.36,attack:15,mini:true,dash:true,gait:"run",c:"#ffd34e",asset:"number-three.svg",tip:"Wave 2 중간보스. 3번 깃발을 흔들며 잠깐씩 돌진해. 마법보다는 화살과 대포가 효과적이야. 통과하면 하트 2개를 잃어."},
- anatomyCat:{name:"해부냥이",hp:187,speed:28,armor:.52,resist:.06,attack:23,boss:true,gait:"march",c:"#ffd49c",asset:"anatomy-cat.svg",tip:"Wave 3 최종 보스. 대리석 로브가 화살을 잘 막아. 굽이에 마법 타워를 배치해. 통과하면 하트 3개를 잃어."},
+ numberThree:{name:"3번 노숭이",hp:96,speed:35,armor:.14,resist:.36,attack:15,mini:true,dash:true,gait:"run",c:"#ffd34e",asset:"number-three-photo.webp",tip:"Wave 2 중간보스. 3번 깃발을 흔들며 잠깐씩 돌진해. 마법보다는 화살과 대포가 효과적이야. 통과하면 하트 2개를 잃어."},
+ dancingDongjae:{name:"춤추는 동재",hp:101,speed:34,armor:.17,resist:.21,attack:16,mini:true,tempo:true,gait:"dance",c:"#f3adff",asset:"dancing-dongjae-photo.webp",tip:"춤추는 박자에 맞춰 근처 몬스터들이 빨라져. 합류점에 대포를 두고 한꺼번에 잡아."},
+ defconAegis:{name:"데프콘의 비호",hp:224,speed:28,armor:.29,resist:.38,attack:26,acid:32,aegis:true,boss:true,gait:"march",c:"#c4b3ff",asset:"defcon-aegis-photo.webp",tip:"세브란스 지역 최종 보스. 입장할 때 자신을 보호하고, 가까운 일반 몬스터에게 한 번씩 산성 방패를 씌워. 마법탑으로 방패를 부수고 대포로 무리를 처리해."},
+ rubberMinseo:{name:"고무고무 신민서",hp:73,speed:37,armor:.10,resist:.21,attack:13,mini:true,skip:true,gait:"hop",c:"#fbe186",asset:"rubber-minseo-photo.webp",tip:"비교적 약한 중간보스. 고무팔을 뻗어 길 중간에서 한 번 도약해. 첫 타워에 화력을 전부 몰지 마."},
+ piccolokkung:{name:"피콜로꿍",hp:118,speed:34,armor:.14,resist:.41,attack:18,mini:true,disrupt:.52,gait:"hover",c:"#abed87",asset:"piccolokkung-photo.webp",tip:"가까운 타워에 초록 파동을 보내 다음 공격을 늦춰. 사거리가 겹치도록 넓게 배치해."},
+ anatomyCat:{name:"해부냥이",hp:269,speed:28,armor:.49,resist:.20,attack:26,regen:2.2,boss:true,gait:"march",c:"#ffdda3",asset:"anatomy-ascended-photo.webp",tip:"신전 지역 최종 보스. 대리석 법의와 해부서를 지녔어. 물리 방어가 높고 조금씩 회복하니 같은 구간에 마법 화력을 모아."},
+ jawJae:{name:"턱재",hp:106,speed:31,armor:.43,resist:.09,attack:17,mini:true,gait:"march",c:"#efbd94",asset:"jaw-jae-photo.webp",tip:"턱 모양의 보호갑으로 화살을 막는 중간보스. 마법과 기사를 함께 배치해."},
+ depp:{name:"뎊",hp:104,speed:33,armor:.14,resist:.38,attack:16,mini:true,acid:18,gait:"walk",c:"#acece9",asset:"depp-photo.webp",tip:"청록 보호막으로 처음 들어오는 공격을 막아. 마법탑으로 방패부터 없애면 그 뒤에는 화살이 잘 들어가."},
+ aoo:{name:"아오오우",hp:58,speed:53,armor:.13,resist:.17,attack:15,dash:true,gait:"run",c:"#ffab86",asset:"aoo-photo.webp",tip:"수술실에서 무리로 나오는 빠른 일반 적. 잠깐씩 뛰어들어오니 독 장판이나 대포의 범위 공격으로 막아."},
+ tungJae:{name:"퉁퉁퉁퉁재",hp:126,speed:30,armor:.42,resist:.12,attack:23,mini:true,tempo:true,gait:"march",c:"#ffd193",asset:"tung-jae-photo.webp",tip:"북을 네 번 두드리는 나무 중간보스. 기사에게 강한 한 방을 주고 근처 적을 재촉해. 마법을 섞어 빠르게 처리해."},
+ smokeCat:{name:"담배냥이",hp:111,speed:31,armor:.12,resist:.34,attack:20,mini:true,poison:.67,disrupt:.58,gait:"hover",c:"#acdaef",asset:"smoke-cat-photo.webp",tip:"연막을 뿌려 타워의 공격을 늦추고 독 피해를 잘 버텨. 대포와 화살의 사거리를 서로 겹쳐."},
  campboss:{name:"해부학 대강당의 원로 교수",hp:189,speed:28,armor:.61,boss:true,c:"#ffd087",sprite:"professor",leak:2,tip:"보스 · 강한 물리 방어. 마법으로 공략."},
  snowboss:{name:"세브란스 백야의 회진대장",hp:213,speed:30,resist:.66,swift:.5,boss:true,c:"#97ecff",sprite:"orderly",leak:2,tip:"보스 · 마법 저항과 감속 저항. 물리로 집중 공격."},
  hellboss:{name:"용암 군주 · 담췌의 거룡",hp:241,speed:32,acid:49,dash:true,boss:true,c:"#ff7944",sprite:"boss",leak:2,tip:"보스 · 산성 방패, 주기적 가속. 중탄산으로 방패를 깰 수 있다."},
- fallenDongjae:{name:"타락 동재",hp:460,speed:29,armor:.31,resist:.29,attack:37,acid:42,poison:.36,swift:.26,stance:true,boss:true,gait:"march",c:"#f0a6ff",asset:"fallen-dongjae.svg",tip:"캠페인 최종 보스. 산성 방패를 두르고 6초마다 물리·마법 방어를 바꿔. 체력 절반에 방패를 한 번 다시 두르고 공격력과 방해 파동이 강해져. 마법탑으로 방패를 깎고 기사와 물리 타워를 함께 써."},
+ mifcon:{name:"미프콘",hp:348,speed:30,armor:.35,resist:.31,attack:33,acid:34,poison:.27,swift:.23,echoes:true,boss:true,gait:"march",c:"#ff9be8",asset:"mifcon-photo.webp",tip:"신전 후반 최종급 보스. 체력 65%와 35%에서 각각 약한 분신을 둘씩 불러. 본체는 마법과 물리를 섞고, 분신은 대포로 한꺼번에 정리해."},
+ mifEcho:{name:"미프콘의 잔상",hp:29,speed:47,armor:.07,resist:.08,attack:9,gait:"hover",c:"#d9b2f2",asset:"mifcon-photo.webp",tip:"미프콘이 부르는 잔상. 대포나 독 장판으로 여러 마리를 함께 막아."},
+ foolTrio:{name:"얼간이 삼형제",hp:39,speed:43,armor:.09,resist:.10,attack:10,gait:"walk",c:"#ffd599",asset:"fool-trio-photo.webp",formation:["fool-1-photo.webp","fool-2-photo.webp","fool-3-photo.webp"],tip:"한 번에 세 마리가 같은 길에서 바짝 붙어 와. 각각 한 마리로 세고, 넓게 공격하는 대포가 효과적이야."},
+ ukwook:{name:"욱우욱",hp:46,speed:49,armor:.12,resist:.14,attack:12,gait:"walk",c:"#cbd7f9",asset:"ukwook-photo.webp",tip:"병원 길목에 나오는 일반 적. 잘 달라붙기 전에 기사로 길을 막고 뒤에서 쏴."},
+ packJaemin:{name:"팩재민",hp:116,speed:32,armor:.16,resist:.32,attack:19,gait:"walk",mini:true,disrupt:.65,c:"#95d6ff",asset:"pack-jaemin-photo.webp",tip:"두 손에 든 화면의 파동으로 주변 타워 공격을 늦춰. 타워를 한곳에 너무 몰지 마."},
+ fallenDongjae:{name:"타락 동재",hp:460,speed:29,armor:.31,resist:.29,attack:37,acid:42,poison:.36,swift:.26,stance:true,boss:true,gait:"march",c:"#f0a6ff",asset:"fallen-dongjae-photo.webp",tip:"캠페인 최종 보스. 산성 방패를 두르고 6초마다 물리·마법 방어를 바꿔. 체력 절반에 방패를 한 번 다시 두르고 공격력과 방해 파동이 강해져. 마법탑으로 방패를 깎고 기사와 물리 타워를 함께 써."},
  divineboss:{name:"아리스토텔레스 · 논증의 심판자",hp:269,speed:35,armor:.21,resist:.24,regen:4.3,swift:.45,stance:true,boss:true,c:"#ffe9a6",sprite:"aristotle",leak:2,tip:"신전 보스. 6초마다 물리와 마법 방어 자세를 번갈아 바꿔. 한 종류의 공격만 고집하지 마."}
 };
 const regionalFoes={
@@ -110,6 +124,10 @@ const regionalFoes={
  galen:{name:"갈레노스의 고서 기록관",hp:74,speed:44,armor:0.25,resist:0.36,attack:20,gait:"walk",tip:"고대 의학사를 모티프로 한 가상 수호자. 기록의 안개로 타워를 방해해.",c:"#dad0ab",asset:"galen.svg",disrupt:.18}
 };
 Object.assign(foes,regionalFoes);
+for(const key of ["rubberMinseo","dancingDongjae","jawJae","depp","piccolokkung","packJaemin","smokeCat","tungJae"]){
+ const f=foes[key];
+ foes[key+"Rank"]={...f,mini:false,hp:Math.round(f.hp*.54),attack:Math.round(f.attack*.72),acid:f.acid?Math.round(f.acid*.55):0,disrupt:f.disrupt?f.disrupt*.65:0,tip:"이전 스테이지의 중간보스가 일반 적 무리로 다시 등장해. "+f.tip.replace(/비교적 약한 중간보스\. |중간보스\./g,"적.")};
+}
 const creatureAttack={acid:9,wave:8,stone:16,skip:11,ring:9,bud:6,portal:12,boss:24,frost:10,spore:11,ember:14,seraph:15,
  chalk:10,professor:16,dongjae:17,defcon:19,goblin:10,ikik:15,ikikEcho:7,busseu:13,monkeyno:12,tox:14,pigjae:13,orderly:11,anesthetic:12,
  warden:16,mender:15,frostguard:17,cinder:20,hexguard:20,sterile:13,orwarden:18,orboss:25,campboss:24,snowboss:26,hellboss:29,divineboss:31};
@@ -138,7 +156,10 @@ function at(route,n){
 }
 function stageFoes(m){
  const ids=new Set(m.beats.flat().map(g=>g.type));
- for(const k of [...ids])if(foes[k]?.split)ids.add(foes[k].splitType??"bud");
+ for(const k of [...ids]){
+  if(foes[k]?.split)ids.add(foes[k].splitType??"bud");
+  if(foes[k]?.echoes)ids.add("mifEcho");
+ }
  return [...ids];
 }
 function newRun(map=0){return {map,gold:START+[0,26,56,113,156][maps[map].chapter]+(maps[map].level-1)*4,life:MAX_LIFE,wave:0,phase:"ready",towers:{},enemies:[],queue:[],waveAge:0,cd:0,seen:[],asked:0,right:0,wrong:0,earned:0,lost:0,kills:0,lastTopic:null,elapsed:0,streak:0,combo:0,ultCharges:0,guardSeq:0,rest:PREP,items:{elixir:1,frost:1,bomb:1}};}
@@ -173,7 +194,7 @@ function start(s){
  s.phase="fight";s.wave++;s.waveAge=0;
  const q=[];
  for(const g of m.beats[s.wave-1])for(let i=0;i<g.count;i++)q.push({
-  type:g.type,at:g.at+i*g.gap,lane:g.split?(g.lane+i)%m.routes.length:g.lane
+  type:g.type,at:g.at+i*g.gap,lane:g.split?(g.lane+i)%m.routes.length:g.lane,...(foes[g.type].formation?{formationIndex:i}:null)
  });
  q.sort((a,b)=>a.at-b.at);
  s.queue=q;return true;
@@ -279,8 +300,8 @@ function guards(s,dt,emit){
 function tick(s,dt,emit=()=>{},wall=dt){
  if(s.phase!=="fight")return;
  const m=maps[s.map];s.elapsed+=dt;s.waveAge+=wall;s.cd=Math.max(0,s.cd-dt);
- while(s.queue.length&&s.queue[0].at<=s.waveAge){const q=s.queue.shift();spawn(s,q.type,q.lane);if(foes[q.type].mini||foes[q.type].boss)emit("arrival",{type:q.type});}
- const blocked=guards(s,dt,emit), patches=poisonGround(m,s.towers);
+ while(s.queue.length&&s.queue[0].at<=s.waveAge){const q=s.queue.shift(),born=spawn(s,q.type,q.lane);if(q.formationIndex!=null)born.formationIndex=q.formationIndex;if(foes[q.type].mini||foes[q.type].boss)emit("arrival",{type:q.type});}
+ const blocked=guards(s,dt,emit), patches=poisonGround(m,s.towers), reinforcement=[];
  for(const e of s.enemies){
   if(e.hp<=0||e.leak)continue;
   const f=foes[e.type],route=m.routes[e.lane];e.slow=Math.max(0,e.slow-dt);e.flash=Math.max(0,e.flash-dt);
@@ -289,6 +310,14 @@ function tick(s,dt,emit=()=>{},wall=dt){
   e.onPoison=venom.dps>0;
   if(e.onPoison)e.hp-=venom.dps*dt;
   if(e.hp<=0)continue;
+  if(f.echoes){
+   const next=e.echoPhase??0;
+   if(next<2&&e.hp<=e.max*[.65,.35][next]){
+    e.echoPhase=next+1;
+    for(const gap of [27,51])reinforcement.push({lane:e.lane,p:Math.max(0,e.p-gap)});
+    emit("ring",{x:e.x,y:e.y,r:93,c:f.c,style:"echo"});
+   }
+  }
   if(e.type==="fallenDongjae"&&!e.rage&&e.hp<=e.max*.5){
    e.rage=true;e.acid=Math.max(e.acid,55);e.attack=Math.round(foeStats(e.type,m).attack*1.32);e.nextPulse=e.age+1.8;
    emit("bossRage",{x:e.x,y:e.y,r:108,c:f.c,style:"disrupt"});
@@ -303,6 +332,16 @@ function tick(s,dt,emit=()=>{},wall=dt){
    for(const ally of s.enemies)if(ally!==e&&!ally.leak&&ally.hp>0&&Math.hypot(ally.x-e.x,ally.y-e.y)<105){ally.haste=Math.max(ally.haste??0,2.6);allies++;}
    if(allies)emit("ring",{x:e.x,y:e.y,r:105,c:f.c,style:"tempo"});
   }
+  if(f.aegis&&e.age>=(e.nextAegis??1)&&e.x>=0&&e.x<=600){
+   e.nextAegis=e.age+4.2;let granted=0;
+   for(const ally of s.enemies){
+    if((e.aegisGrants??0)>=6)break;
+    if(ally!==e&&!ally.leak&&ally.hp>0&&!foes[ally.type].mini&&!foes[ally.type].boss&&!ally.aegisBlessed&&dist(e,ally)<=122){
+     ally.aegisBlessed=true;ally.acid=Math.max(ally.acid??0,15);e.aegisGrants=(e.aegisGrants??0)+1;granted++;
+    }
+   }
+   if(granted)emit("ring",{x:e.x,y:e.y,r:122,c:f.c,style:"aegis"});
+  }
   const pulse=e.rage?.99:f.disrupt,radius=e.rage?108:87;
   if(pulse&&e.age>=(e.nextPulse??4.2)&&e.x>=0&&e.x<=600){
    e.nextPulse=e.age+(e.rage?4.6:5.4);let hit=0;
@@ -311,6 +350,7 @@ function tick(s,dt,emit=()=>{},wall=dt){
   }
   if(e.p>=route.size){e.leak=true;const old=s.life;s.life=Math.max(0,s.life-leakDamage(f));if(old>s.life)emit("leak",{x:556,y:e.y,type:e.type,damage:old-s.life,life:s.life});}
  }
+ for(const child of reinforcement)spawn(s,"mifEcho",child.lane,child.p);
  if(s.life<=0){s.phase="lost";emit("lost");return;}
  for(const t of Object.values(s.towers)){
   if(t.type==="guard"||t.type==="poison")continue;

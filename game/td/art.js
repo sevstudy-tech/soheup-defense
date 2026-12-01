@@ -315,6 +315,7 @@ function tower(c,t,x,y,time,shot,def){
 function locomotion(e,f,time,size){
  const d=e.p??0,side=(e.lane??0)*1.1,phase=d*.21+side,a=Math.sin(phase),b=Math.cos(phase);
  switch(e.boost?"run":f.gait){
+  case "dance":return {x:a*4,y:-Math.abs(b)*size*.22,rotate:a*.15,sx:1+.04*b,sy:1,dust:.25};
   case "crawl":return {x:a*1.7,y:3,rotate:a*.026,sx:1.10+.10*a,sy:.71-.055*a,dust:0};
   case "hop":{const j=Math.max(0,Math.sin(d*.13+side));return {x:0,y:-j*size*.71,rotate:a*.055,sx:1+.16*(1-j),sy:.90+j*.14,dust:0};}
   case "fly":return {x:Math.sin(time*5+side)*1.5,y:-size*.77+Math.sin(time*7+side)*2.8,rotate:a*.035,sx:1+Math.sin(time*8)*.074,sy:1,dust:0};
@@ -336,7 +337,9 @@ function enemy(c,e,f,time,map){
  if(e.onPoison)ellipse(c,x,y,sz+3,5,"#84bf43aa");
  if(e.boost||e.haste>0)glow(c,x-6,y,sz*1.2,"#ffb962a0");
  c.translate(x+gait.x,y+4+gait.y);c.rotate(gait.rotate);c.scale(gait.sx,gait.sy);
- if(!localEnemy(c,f,0,0,sz*3.7,sz*3.47)&&!sprite(c,f.sprite??((map===1&&e.type==="stone")?"shell":e.type),0,0,sz*(f.feature?3.62:3.35),sz*(f.feature?3.49:3.15))){ellipse(c,0,-sz*.73,sz,sz,f.c,shade,1.5);ellipse(c,-3,-sz*.73,1.4,2,shade);ellipse(c,4,-sz*.73,1.4,2,shade);}
+ if(e.type==="mifEcho")c.globalAlpha=.62;
+ const actor=f.formation?.[e.formationIndex]?{asset:f.formation[e.formationIndex]}:f;
+ if(!localEnemy(c,actor,0,0,sz*3.7,sz*3.47)&&!sprite(c,f.sprite??((map===1&&e.type==="stone")?"shell":e.type),0,0,sz*(f.feature?3.62:3.35),sz*(f.feature?3.49:3.15))){ellipse(c,0,-sz*.73,sz,sz,f.c,shade,1.5);ellipse(c,-3,-sz*.73,1.4,2,shade);ellipse(c,4,-sz*.73,1.4,2,shade);}
  c.restore();
  if(e.hp<e.max||f.boss||f.mini||e.type==="boss"){
   const yy=y-sz*2.55-2;line(c,[[x-sz,yy],[x+sz,yy]],"#282220",4.5);

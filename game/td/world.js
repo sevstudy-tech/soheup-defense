@@ -41,6 +41,15 @@ const guestFoes=[
 ];
 const captains=[["professor","warden","professor"],["frostguard","mender","frostguard"],["orwarden","mender","orwarden"],["cinder","warden","hexguard"],["hexguard","frostguard","hexguard"]];
 const bosses=["campboss","snowboss","orboss","hellboss","divineboss"];
+// Featured enemies replace the scheduled squad or boss, never add an extra leak penalty.
+const featuredCaptains={2:[0,"rubberMinseo"],4:[1,"dancingDongjae"],13:[0,"jawJae"],16:[1,"depp"],24:[1,"piccolokkung"],26:[1,"packJaemin"],33:[1,"smokeCat"],35:[1,"tungJae"]};
+const featuredFinals={19:"defconAegis",43:"anatomyCat",48:"mifcon",49:"fallenDongjae"};
+const featuredSquads={7:[1,3,"foolTrio"],12:[0,2,"ukwook"],22:[1,4,"aoo"]};
+const featuredRematches={
+ 15:[1,2,"rubberMinseoRank"],18:[1,2,"dancingDongjaeRank"],
+ 25:[0,2,"jawJaeRank"],27:[1,2,"deppRank"],30:[1,3,"piccolokkungRank"],
+ 37:[0,2,"packJaeminRank"],45:[0,2,"smokeCatRank"],46:[1,2,"tungJaeRank"]
+};
 function dist(x,y,paths){let m=1e6;for(const l of paths)for(let i=1;i<l.length;i++){const [a,b]=l[i-1],[u,v]=l[i],dx=u-a,dy=v-b,k=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));m=Math.min(m,Math.hypot(x-a-dx*k,y-b-dy*k));}return m;}
 function pads(paths,seed){
  let n=(seed+1)*19243,r=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296),pool=[];
@@ -88,14 +97,18 @@ const maps=regions.flatMap((region,chapter)=>region.names.map((name,i)=>{
  if(i>=2)sets[2][4]=latest;
  const guests=guestFoes[chapter].filter(x=>x[0]===i);
  for(const [,key,w,k] of guests)if(k>=0)sets[w][k]=key;
- const regionBoss=chapter===4&&i===9?"fallenDongjae":bosses[chapter];
+ const specialSquad=featuredSquads[id],captain=featuredCaptains[id],rematch=featuredRematches[id];
+ for(const pack of [specialSquad,rematch])if(pack)sets[pack[0]][pack[1]]=pack[2];
+ const regionBoss=featuredFinals[id]??bosses[chapter];
  const beats=sets.map((types,w)=>{
   const n=[1,4,2,3,4,5];if(i>=4)n[4]++;if(chapter>=3)n[5]++;if(w===2&&i>=7)n[3]++;if(chapter===4&&i>=6)n[2]++;
   const at=[1,7.75,16.1,24.3,33.4,42.6], accent=i%4;
   const nudge=(k)=>k===0?0:(accent-1.5)*[0,.6,.85,1.14,.54,.65][k];
   const groups=types.map((type,k)=>({type,count:n[k],at:at[k]+nudge(k),gap:k===0?0:(k===1?1.02:.83)+(k===2?.42:0)-Math.min(.22,chapter*.035+i*.012),lane:(Math.floor(k/2)+w+Math.floor(i/2))%paths.length,split:paths.length>1&&k>=2&&(accent===2||k===4&&w>0)}));
-  const campusBoss=chapter===0&&i===0?(w===1?"numberThree":w===2?"anatomyCat":null):null;
-  groups.push({type:campusBoss??(w===2?regionBoss:(guests.find(g=>g[2]===w&&g[3]===-1)?.[1]??cap[(t+w)%3])),count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
+  for(const g of groups)if(g.type==="foolTrio"){g.count=3;g.gap=.32;g.split=false;}
+  if(regionBoss==="defconAegis"&&w===2){groups[5].at=51.2;groups[5].lane=(w+i)%paths.length;groups[5].split=false;}
+  const specialCaptain=id===0&&w===1?"numberThree":captain?.[0]===w?captain[1]:null;
+  groups.push({type:specialCaptain??(w===2?regionBoss:(guests.find(g=>g[2]===w&&g[3]===-1)?.[1]??cap[(t+w)%3])),count:1,at:54.8+(i%3)*.35,gap:0,lane:(w+i)%paths.length,split:false});
   return groups;
  });
  const waves=beats.map(v=>v.map(o=>o.type+":"+o.count).join(" "));
