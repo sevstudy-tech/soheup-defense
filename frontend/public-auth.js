@@ -25,7 +25,7 @@
   googleBox.hidden=true;form.hidden=true;
   window.TDPublic={playerKey:player.playerKey,nickname:player.nickname,rankEnabled:player.autoRank===true,allowDaily:cfg.dailyEnabled===true,request};
   if(!loaded){
-   const game=document.createElement("script");game.src="./td/game.js?v=paint1";game.async=false;
+   const game=document.createElement("script");game.src="./td/game.js?v=dmh7-1";game.async=false;
    game.onload=()=>{box.hidden=true;main.hidden=false;loaded=true;};
    game.onerror=()=>p.textContent="게임을 불러오지 못했어. 새로고침해 줘.";
    document.head.append(game);

@@ -24,6 +24,9 @@ try{const old=JSON.parse(localStorage.getItem(saveKey));if(old&&Array.isArray(ol
  }else{const prev=JSON.parse(localStorage.getItem(legacyKey));if(prev){book.mistakes=prev.mistakes??{};book.sound=prev.sound;}}}catch{}
 let s=R.migrate(book.run??R.newRun()),selection=0, mapOpen=true, mode="",last=0,speed=1,fx=[],alertUntil=0,autosave=0,clock=0,staticMap=null,dockKey="",statusKey="",lastItems="";
 book.mistakes??={};book.progress??={};book.stageTopics??={};
+const normalizeDMHScope=g=>typeof g==="string"&&g.startsWith("dmh-")&&!dmhByKey.has(g)?"dmh":g;
+s.topic=normalizeDMHScope(s.topic);
+for(const [stage,scope] of Object.entries(book.stageTopics))book.stageTopics[stage]=normalizeDMHScope(scope);
 if(!OPS.layouts.includes(book.layout))book.layout="auto";
 for(const [id,m] of Object.entries(book.mistakes))if(m===true)book.mistakes[id]={wrong:1,retries:0,cleared:false,at:0};
 for(const [id,m] of Object.entries(book.mistakes))if(!book.progress[id])book.progress[id]={attempts:Math.max(1,m.wrong??1),correct:m.cleared?1:0};
